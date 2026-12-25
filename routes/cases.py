@@ -77,13 +77,29 @@ def db_case_lookup_fragment(cnr: str, user_id: int):
         conn.close()
 
     headers = ["Client", "Phone", "Reg No", "Case Type", "Court"]
-    rows = [(r[1], r[2], r[3], r[4], r[5]) for r in existing]
-    history_headers = ["Court", "Hearing_date", "Purpose"]
-    history_rows = [(r[0], r[1], r[2]) for r in hist_rows]
+    rows = [
+        (
+            Span(r[1] or "", cls="font-medium text-slate-900"),
+            Span(r[2] or "", cls="tabular-nums whitespace-nowrap text-slate-600"),
+            r[3] or "",
+            r[4] or "",
+            r[5] or "",
+        )
+        for r in existing
+    ]
+    history_headers = ["Court", "Hearing Date", "Purpose"]
+    history_rows = [
+        (
+            r[0] or "",
+            Span(r[1] or "", cls="tabular-nums whitespace-nowrap font-medium text-slate-800"),
+            r[2] or "",
+        )
+        for r in hist_rows
+    ]
     return Div(
-        data_table(headers, rows, table_id="caseTable"),
-        data_table(history_headers, history_rows, table_id="historyTable"),
-        cls="space-y-4",
+        data_table(headers, rows, table_id="caseTable", title="Case Overview"),
+        data_table(history_headers, history_rows, table_id="historyTable", title="Hearing History"),
+        cls="space-y-6",
     )
 
 
@@ -116,8 +132,8 @@ def register(rt):
             results_inner = db_case_lookup_fragment(cnr, session["user_id"])
         else:
             results_inner = Div(
-                P("Enter a CNR and click Fetch.", cls="text-gray-500 p-4"),
-                cls="space-y-4",
+                P("Enter a CNR and click Fetch.", cls="text-slate-500 text-sm"),
+                cls="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center",
             )
         return layout(
             Div(

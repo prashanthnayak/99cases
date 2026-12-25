@@ -50,10 +50,10 @@ def appointments_table_rows(user_id):
     headers = ["Date", "Title", "Place", "Notes"]
     rows = [
         (
-            e.get("event_date") or "",
-            e.get("event_title") or "",
+            Span(e.get("event_date") or "", cls="tabular-nums whitespace-nowrap font-medium text-slate-800"),
+            Span(e.get("event_title") or "", cls="font-medium text-slate-900"),
             e.get("event_type") or "",
-            e.get("notes") or "",
+            Span(e.get("notes") or "", cls="text-slate-600"),
         )
         for e in events_list
     ]
@@ -70,10 +70,10 @@ def appointments_panel(user_id, success_message=None, error_message=None):
     slot_inner = [appointment_form_card()] if error_message else []
     return Div(
         *top,
-        Div(*slot_inner, id="appointment-form-slot", cls="mb-8"),
-        data_table(headers, rows, table_id="appointmentsTable"),
+        Div(*slot_inner, id="appointment-form-slot", cls="empty:hidden"),
+        data_table(headers, rows, table_id="appointmentsTable", title="Scheduled Appointments"),
         id="appointments-panel",
-        cls="space-y-2 mt-4",
+        cls="space-y-6",
     )
 
 
@@ -84,22 +84,28 @@ def register(rt):
         return layout(
             Div(
                 Div(
-                    H2("Appointments", cls="text-2xl font-bold text-gray-800 tracking-tight"),
-                    P(
-                        "Non-court appointments only (not linked to a case).",
-                        cls="text-gray-600 text-sm mt-1 max-w-2xl",
+                    Div(
+                        H2("Appointments", cls="text-xl font-semibold text-slate-900 tracking-tight"),
+                        P(
+                            "Non-court appointments only (not linked to a case).",
+                            cls="text-slate-500 text-sm mt-1",
+                        ),
                     ),
                     Button(
                         "Add a new appointment",
-                        cls="mt-5 inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-medium shadow-md transition-colors",
+                        type="button",
+                        cls=(
+                            "inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 "
+                            "text-white px-5 py-2.5 text-sm font-medium shadow-sm transition-colors cursor-pointer"
+                        ),
                         hx_get="/appointment_form_fragment",
                         hx_target="#appointment-form-slot",
                         hx_swap="innerHTML",
                     ),
-                    cls="mb-2",
+                    cls="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4",
                 ),
                 appointments_panel(uid),
-                cls="space-y-2",
+                cls="space-y-6",
             ),
             request,
         )

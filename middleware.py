@@ -61,7 +61,7 @@ def before(req, sess):
     path = req.url.path
     ensure_csrf_token(sess)
 
-    if path == "/favicon.ico":
+    if path in {"/favicon.ico", "/shri.png"}:
         return None
 
     if path == "/login":
