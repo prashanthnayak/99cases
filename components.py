@@ -257,7 +257,6 @@ def ClientDetails(cnr_prefill: str = ""):
 
 
 def page_headers(request):
-    section = _PAGE_TITLES.get(request.url.path, "Diary")
     return Header(
         Div(
             Div(
@@ -269,9 +268,8 @@ def page_headers(request):
                     type="button",
                     onclick="toggleMobileNav()",
                     aria_label="Toggle navigation",
-                    cls="md:hidden inline-flex items-center justify-center rounded-lg border border-stone-200 p-2 text-stone-600 hover:bg-stone-100 mr-3",
+                    cls="md:hidden inline-flex items-center justify-center rounded-lg border border-stone-200 p-2 text-stone-600 hover:bg-stone-100",
                 ),
-                H2(section, cls="text-base sm:text-[17px] font-semibold text-stone-900 truncate leading-tight"),
                 cls="flex items-center min-w-0",
             ),
             Div(
