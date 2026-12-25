@@ -1,7 +1,6 @@
 import json
 import sqlite3
 from datetime import datetime
-from urllib.parse import quote
 
 from fasthtml.common import *
 from monsterui.all import *
@@ -14,7 +13,6 @@ from components import (
     MonsterForm1,
     data_table,
     error_banner,
-    fetch_failed_panel,
     layout,
     manual_refresh_form,
     success_banner,
@@ -101,18 +99,6 @@ def register(rt):
             request,
         )
 
-    @rt("/case_manual")
-    def case_manual(request, session, cnr: str = ""):
-        cnr_clean = ""
-        if (cnr or "").strip():
-            checked, cerr = validate_cnr(cnr)
-            if cerr:
-                return error_banner(cerr, dismiss=False)
-            cnr_clean = checked or ""
-            if case_exists_for_user(session["user_id"], cnr_clean):
-                return error_banner("This case is already in your diary.", dismiss=False)
-        return MonsterForm({"cnr": cnr_clean, "case_history": []}, manual=True)
-
     @rt("/client_details")
     def client_details(request, session):
         raw_cnr = (request.query_params.get("cnr") or "").strip()
@@ -170,10 +156,7 @@ def register(rt):
         case = await scrape_ecourts(cnr_clean)
         if not case:
             logger.error("fetchcase scrape failed cnr=%s user_id=%s", cnr_clean, uid)
-            return fetch_failed_panel(
-                quote(cnr_clean, safe=""),
-                "Failed to retrieve case details. The court site may be down. Enter the case manually.",
-            )
+            return error_banner("Failed to retrieve case details. Please try again.", dismiss=False)
 
         case["cnr"] = cnr_clean
         logger.info("fetchcase ok cnr=%s user_id=%s", cnr_clean, uid)
