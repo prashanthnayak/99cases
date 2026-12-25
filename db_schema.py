@@ -5,7 +5,7 @@ from pathlib import Path
 
 from passlib.context import CryptContext
 
-from date_normalize import normalize_date_for_db
+from date_normalize import normalize_date_for_db, parse_strict_date
 from logger import logger
 
 
@@ -80,6 +80,9 @@ def _init_db():
                 created_at  TEXT
             );
             """
+        )
+        conn.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS idx_cases_user_cnr ON cases(user_id, cnr_number)"
         )
         conn.commit()
     finally:
@@ -164,6 +167,9 @@ def insertion(
             user_id, cnr_number, case_id, len(history_list),
         )
         return case_id
+    except sqlite3.IntegrityError:
+        logger.warning("insertion duplicate user_id=%s cnr=%s", user_id, cnr_number)
+        raise
     except Exception:
         logger.exception("insertion failed user_id=%s cnr=%s", user_id, cnr_number)
         raise
@@ -251,7 +257,9 @@ def get_case_for_user(user_id, case_id):
 
 def update_case_hearing(user_id, case_id, next_hearing_date, case_stage, sub_stage, court_name=None):
     """Update diary fields for one owned case. Returns True if a row was updated."""
-    next_hearing_norm = normalize_date_for_db(next_hearing_date) or ""
+    next_hearing_norm = parse_strict_date(next_hearing_date)
+    if not next_hearing_norm:
+        raise ValueError("Next hearing date must be a real date (DD-MM-YYYY).")
     now = datetime.now().strftime("%Y-%m-%d %H:%M")
     conn = sqlite3.connect(DB_PATH)
     try:
@@ -312,12 +320,13 @@ def merge_case_history(user_id, case_id, cnr_number, history_list):
             ).fetchall()
         }
         for history in history_list:
-            hearing_norm = normalize_date_for_db(history.get("hearing_date")) or ""
+            hearing_norm = parse_strict_date(history.get("hearing_date")) or ""
             purpose = (history.get("purpose") or "").strip()
             key = (hearing_norm, purpose)
             if not hearing_norm or key in existing:
                 continue
-            business_norm = normalize_date_for_db(history.get("business_date"))
+            business_raw = history.get("business_date")
+            business_norm = parse_strict_date(business_raw) if business_raw else None
             conn.execute(
                 """
                 INSERT INTO case_history

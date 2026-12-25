@@ -8,10 +8,6 @@ from date_normalize import hearing_due_or_crossed
 
 def MonsterForm1(cnr_prefill: str = ""):
     return Div(
-        P(
-            "Fetch from eCourts when the site is up. If lookup fails, enter the case yourself.",
-            cls="text-sm text-gray-600 mb-4",
-        ),
         LabelInput(
             "CNR Number",
             id="cnr-inp",
@@ -30,26 +26,18 @@ def MonsterForm1(cnr_prefill: str = ""):
                 hx_indicator="#spinner",
                 cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg mt-4",
             ),
-            Button(
-                "Enter manually",
-                type="button",
-                hx_get="/case_manual",
-                hx_include="[name='cnr']",
-                hx_target="#case-entry",
-                cls="bg-white border border-gray-300 text-gray-800 px-6 py-2 rounded-lg mt-4 hover:bg-gray-50",
-            ),
             Div(
                 Loading(cls=(LoadingT.spinner, LoadingT.lg), htmx_indicator=True),
                 cls="ml-4 mt-2",
                 id="spinner",
             ),
-            cls="flex items-center gap-2 flex-wrap",
+            cls="flex items-center gap-2",
         ),
         id="monsterform1",
     )
 
 
-def MonsterForm(case, *, manual: bool = False):
+def MonsterForm(case):
     fcnr = case.get("cnr", "")
     fregno = case.get("registration_number", "")
     fcourt = case.get("court_name", "")
@@ -59,15 +47,8 @@ def MonsterForm(case, *, manual: bool = False):
     fnexthearingdate = case.get("next_hearing_date", "")
     fcasestage = case.get("case_stage", "")
     fhistorylist = case.get("case_history", [])
-    heading = "Enter case manually" if manual else "Add a New Case"
-    hint = (
-        "Use this when eCourts is down or lookup fails. You can refresh later from the dashboard."
-        if manual
-        else "Check the fetched details, then save. You can correct the next hearing date before saving."
-    )
     return Div(
-        H2(heading, cls="text-2xl font-bold mb-2 text-gray-800"),
-        P(hint, cls="text-sm text-gray-600 mb-6"),
+        H2("Add a New Case", cls="text-2xl font-bold mb-6 text-gray-800"),
         Div(id="savecase-errors", cls="min-h-0"),
         Form(
             Input(type="hidden", name="history_list", value=json.dumps(fhistorylist, indent=4)),
@@ -123,24 +104,6 @@ def MonsterForm(case, *, manual: bool = False):
         ),
         cls="space-y-6 p-6 bg-white rounded-lg shadow",
         id="result",
-    )
-
-
-def fetch_failed_panel(cnr: str, message: str):
-    return Div(
-        error_banner(message, dismiss=False),
-        P(
-            "eCourts lookup did not succeed. Enter the case from the board, papers, or the official site.",
-            cls="text-sm text-gray-600",
-        ),
-        Button(
-            "Enter manually",
-            type="button",
-            hx_get=f"/case_manual?cnr={cnr}",
-            hx_target="#case-entry",
-            cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg",
-        ),
-        cls="space-y-4",
     )
 
 

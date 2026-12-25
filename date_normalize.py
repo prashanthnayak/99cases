@@ -41,8 +41,7 @@ def normalize_date_for_db(value: Optional[str]) -> Optional[str]:
     s = " ".join(str(value).split())
     if not s:
         return None
-    parsed = _try_parse(s)
-    return parsed if parsed is not None else s
+    return _try_parse(s)
 
 
 def parse_strict_date(value: Optional[str]) -> Optional[str]:

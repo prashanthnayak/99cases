@@ -12,7 +12,7 @@ MAX_CNR_LEN = 16
 MIN_CNR_LEN = 16
 MAX_TEXT_FIELD = 500
 MAX_COURT_FIELD = 600
-MAX_EMAIL_LEN = 30
+MAX_EMAIL_LEN = 254
 MAX_PHONE_LEN = 10
 MAX_HISTORY_JSON_CHARS = 2_000_000
 MAX_HISTORY_ROWS = 2000
@@ -22,10 +22,12 @@ MAX_EVENT_TITLE = 50
 MAX_NOTES = 8000
 MAX_EVENT_TYPE = 120
 MAX_USERNAME_LEN = 30
-MAX_PASSWORD_LEN = 30
+MAX_PASSWORD_LEN = 128
 
 # Indian eCourts CNR-style: letters, digits, hyphens; no arbitrary punctuation.
 CNR_PATTERN = re.compile(r"^[A-Za-z0-9\-]+$")
+PHONE_PATTERN = re.compile(r"^\d{10}$")
+EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
 def sanitize_str(value: Any, max_len: int, *, optional: bool = False) -> tuple[str | None, str | None]:
@@ -61,7 +63,7 @@ def validate_email_optional(raw: Any) -> tuple[str | None, str | None]:
     assert s is not None
     if not s:
         return "", None
-    if "@" not in s:
+    if not EMAIL_PATTERN.match(s):
         return None, "Email does not look valid."
     return s, None
 
@@ -70,9 +72,19 @@ def validate_email_required(raw: Any) -> tuple[str | None, str | None]:
     s, err = sanitize_str(raw, MAX_EMAIL_LEN, optional=False)
     if err or s is None:
         return None, err or "Email is required."
-    if "@" not in s:
+    if not EMAIL_PATTERN.match(s):
         return None, "Email does not look valid."
     return s, None
+
+
+def validate_phone_required(raw: Any) -> tuple[str | None, str | None]:
+    s, err = sanitize_str(raw, MAX_PHONE_LEN, optional=False)
+    if err or s is None:
+        return None, err or "Phone is required."
+    digits = s.replace(" ", "")
+    if not PHONE_PATTERN.match(digits):
+        return None, "Phone must be 10 digits."
+    return digits, None
 
 
 def validate_history_list(rows: Any) -> tuple[list[dict[str, Any]] | None, str | None]:
@@ -97,11 +109,19 @@ def validate_history_list(rows: Any) -> tuple[list[dict[str, Any]] | None, str |
         hd, hde = sanitize_str(row.get("hearing_date"), MAX_TEXT_FIELD, optional=False)
         if hde:
             return None, f"Row {i + 1}: {hde}"
+        hearing_parsed = parse_strict_date(hd)
+        if not hearing_parsed:
+            return None, f"History row {i + 1}: hearing date must be a real date (DD-MM-YYYY)."
+        business_parsed = ""
+        if bd:
+            business_parsed = parse_strict_date(bd) or ""
+            if not business_parsed:
+                return None, f"History row {i + 1}: business date must be a real date (DD-MM-YYYY)."
         out.append(
             {
                 "judge": judge or "",
-                "business_date": bd or "",
-                "hearing_date": hd or "",
+                "business_date": business_parsed,
+                "hearing_date": hearing_parsed,
                 "purpose": purpose or "",
             }
         )
@@ -145,6 +165,10 @@ def validate_case_save(
     if cnr_err:
         return None, cnr_err
     cleaned["cnr"] = cnr_ok or ""
+    phone_ok, phone_err = validate_phone_required(cleaned["phone"])
+    if phone_err:
+        return None, phone_err
+    cleaned["phone"] = phone_ok or ""
     em, eme = validate_email_required(email)
     if eme:
         return None, eme

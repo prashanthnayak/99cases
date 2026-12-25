@@ -1,20 +1,18 @@
 import json
 import sqlite3
 from datetime import datetime
-from urllib.parse import quote
 
 from fasthtml.common import *
 from monsterui.all import *
 
 from capsolver_ecourts import scrape_ecourts
-from date_normalize import normalize_date_for_db
+from date_normalize import normalize_date_for_db, parse_strict_date
 from components import (
     ClientDetails,
     MonsterForm,
     MonsterForm1,
     data_table,
     error_banner,
-    fetch_failed_panel,
     layout,
     manual_refresh_form,
     success_banner,
@@ -101,32 +99,29 @@ def register(rt):
             request,
         )
 
-    @rt("/case_manual")
-    def case_manual(request, session, cnr: str = ""):
-        cnr_clean = ""
-        if (cnr or "").strip():
-            checked, cerr = validate_cnr(cnr)
-            if cerr:
-                return error_banner(cerr, dismiss=False)
-            cnr_clean = checked or ""
-            if case_exists_for_user(session["user_id"], cnr_clean):
-                return error_banner("This case is already in your diary.", dismiss=False)
-        return MonsterForm({"cnr": cnr_clean, "case_history": []}, manual=True)
-
     @rt("/client_details")
     def client_details(request, session):
-        cnr = (request.query_params.get("cnr") or "").strip()
-        results_inner = (
-            db_case_lookup_fragment(cnr, session["user_id"])
-            if cnr
-            else Div(
+        raw_cnr = (request.query_params.get("cnr") or "").strip()
+        cnr = ""
+        lookup_error = None
+        if raw_cnr:
+            cnr_clean, cerr = validate_cnr(raw_cnr)
+            if cerr:
+                lookup_error = cerr
+            else:
+                cnr = cnr_clean or ""
+        if lookup_error:
+            results_inner = Div(error_banner(lookup_error, dismiss=False), cls="space-y-4")
+        elif cnr:
+            results_inner = db_case_lookup_fragment(cnr, session["user_id"])
+        else:
+            results_inner = Div(
                 P("Enter a CNR and click Fetch.", cls="text-gray-500 p-4"),
                 cls="space-y-4",
             )
-        )
         return layout(
             Div(
-                ClientDetails(cnr_prefill=cnr),
+                ClientDetails(cnr_prefill=raw_cnr),
                 Div(results_inner, id="case-results"),
                 cls="space-y-6",
             ),
@@ -161,10 +156,7 @@ def register(rt):
         case = await scrape_ecourts(cnr_clean)
         if not case:
             logger.error("fetchcase scrape failed cnr=%s user_id=%s", cnr_clean, uid)
-            return fetch_failed_panel(
-                quote(cnr_clean, safe=""),
-                "Failed to retrieve case details. The court site may be down. Enter the case manually.",
-            )
+            return error_banner("Failed to retrieve case details. Please try again.", dismiss=False)
 
         case["cnr"] = cnr_clean
         logger.info("fetchcase ok cnr=%s user_id=%s", cnr_clean, uid)
@@ -238,6 +230,9 @@ def register(rt):
                 vd["sub_stage"],
                 rows,
             )
+        except sqlite3.IntegrityError:
+            logger.warning("savecase duplicate cnr=%s user_id=%s", vd["cnr"], uid)
+            return error_banner("This case is already in your diary.", dismiss=False)
         except Exception:
             logger.exception("savecase insertion failed user_id=%s cnr=%s", uid, vd["cnr"])
             return error_banner("Could not save to database. Please try again.", dismiss=False)
@@ -263,18 +258,38 @@ def register(rt):
                 "Could not refresh from eCourts. Enter the next hearing from the cause list or papers.",
             )
 
-        next_hearing = scraped.get("next_hearing_date") or case.get("next_hearing_date") or ""
+        scraped_hearing = scraped.get("next_hearing_date") or ""
+        next_hearing = parse_strict_date(scraped_hearing) if scraped_hearing else None
+        if scraped_hearing and not next_hearing:
+            logger.warning("refresh_case unreadable hearing date case_id=%s user_id=%s", case_id, uid)
+            return manual_refresh_form(
+                case,
+                "Refresh returned a hearing date that could not be read. Enter the next hearing from the cause list or papers.",
+            )
+        if not next_hearing:
+            next_hearing = parse_strict_date(case.get("next_hearing_date"))
+        if not next_hearing:
+            return manual_refresh_form(
+                case,
+                "No readable next hearing date was returned. Enter the next hearing from the cause list or papers.",
+            )
         case_stage = scraped.get("case_stage") or case.get("case_stage") or ""
         sub_stage = scraped.get("sub_stage") or case.get("sub_stage") or ""
         court_name = scraped.get("court_name")
-        updated = update_case_hearing(
-            uid,
-            case_id,
-            next_hearing,
-            case_stage,
-            sub_stage,
-            court_name=court_name if court_name else None,
-        )
+        try:
+            updated = update_case_hearing(
+                uid,
+                case_id,
+                next_hearing,
+                case_stage,
+                sub_stage,
+                court_name=court_name if court_name else None,
+            )
+        except ValueError:
+            return manual_refresh_form(
+                case,
+                "Refresh returned a hearing date that could not be read. Enter the next hearing from the cause list or papers.",
+            )
         if not updated:
             return error_banner("Could not update this case.", dismiss=False)
         merge_case_history(uid, case_id, case["cnr_number"], scraped.get("case_history") or [])
@@ -299,13 +314,16 @@ def register(rt):
         vd, verr = validate_hearing_update(next_hearing_date, case_stage, sub_stage)
         if verr:
             return manual_refresh_form(case, verr)
-        updated = update_case_hearing(
-            uid,
-            case_id,
-            vd["next_hearing_date"],
-            vd["case_stage"],
-            vd["sub_stage"],
-        )
+        try:
+            updated = update_case_hearing(
+                uid,
+                case_id,
+                vd["next_hearing_date"],
+                vd["case_stage"],
+                vd["sub_stage"],
+            )
+        except ValueError as exc:
+            return manual_refresh_form(case, str(exc))
         if not updated:
             return error_banner("Could not update this case.", dismiss=False)
         logger.info("manual_refresh_case ok case_id=%s user_id=%s", case_id, uid)
