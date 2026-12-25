@@ -42,7 +42,7 @@ def _client_ip(req) -> str:
 
 def csrf_fail_response():
     return HTMLResponse(
-        '<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm font-medium">'
+        '<div class="app-banner-notice px-4 py-3 text-sm font-medium">'
         "Security check failed. Please refresh the page and try again.</div>",
         status_code=403,
     )
@@ -50,7 +50,7 @@ def csrf_fail_response():
 
 def rate_limit_response(msg="Too many requests. Please try again later."):
     return HTMLResponse(
-        '<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-red-700 text-sm font-medium">'
+        '<div class="app-banner-notice px-4 py-3 text-sm font-medium">'
         f"{msg}</div>",
         status_code=429,
     )
@@ -61,7 +61,7 @@ def before(req, sess):
     path = req.url.path
     ensure_csrf_token(sess)
 
-    if path == "/favicon.ico":
+    if path in {"/favicon.ico", "/shri.png"}:
         return None
 
     if path == "/login":

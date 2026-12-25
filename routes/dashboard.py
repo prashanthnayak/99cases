@@ -1,11 +1,11 @@
 import sqlite3
+from urllib.parse import quote
 
 from fasthtml.common import *
 
 from components import data_table, ex_card3, layout, refresh_button
 from date_normalize import today_court_str
 from db_schema import DB_PATH
-from urllib.parse import quote
 
 
 def register(rt):
@@ -47,18 +47,18 @@ def register(rt):
 
         rows = [
             (
-                c[1],
-                c[2],
+                Span(c[1] or "", cls="font-medium text-stone-900 whitespace-nowrap"),
+                Span(c[2] or "", cls="tabular-nums whitespace-nowrap text-stone-600"),
                 A(
                     c[3],
                     href=f"/client_details?cnr={quote(c[3], safe='')}",
-                    cls="text-blue-600 underline hover:text-blue-800 font-medium",
+                    cls="font-mono-code cnr-link whitespace-nowrap",
                 ),
-                c[4],
-                c[5],
-                c[6],
-                c[7],
-                c[8],
+                c[4] or "",
+                c[5] or "",
+                c[6] or "",
+                Span(c[7] or "", cls="tabular-nums whitespace-nowrap font-medium text-stone-800"),
+                c[8] or "",
                 refresh_button(c[0], c[7] or ""),
             )
             for c in my_cases
@@ -67,12 +67,16 @@ def register(rt):
         return layout(
             Div(
                 ex_card3(total_cases, hearings_today, appointments_today),
-                P(
-                    "Refresh is blue while the next hearing is still ahead. It turns amber when that date is today or already passed.",
-                    cls="text-sm text-gray-600 mt-6",
+                Div(id="refresh-panel", cls="empty:hidden"),
+                data_table(
+                    headers,
+                    rows,
+                    table_id="maintable",
+                    title="Cases",
+                    subtitle="Refresh is enabled once the next hearing date is reached or passed.",
+                    non_sortable_last=True,
                 ),
-                Div(id="refresh-panel", cls="mt-4"),
-                data_table(headers, rows, table_id="maintable"),
+                cls="space-y-6",
             ),
             request,
         )

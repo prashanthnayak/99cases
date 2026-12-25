@@ -6,7 +6,7 @@ from fasthtml.common import *
 from monsterui.all import *
 
 from capsolver_ecourts import scrape_ecourts
-from date_normalize import normalize_date_for_db, parse_strict_date
+from date_normalize import hearing_due_or_crossed, normalize_date_for_db, parse_strict_date
 from components import (
     ClientDetails,
     MonsterForm,
@@ -77,13 +77,29 @@ def db_case_lookup_fragment(cnr: str, user_id: int):
         conn.close()
 
     headers = ["Client", "Phone", "Reg No", "Case Type", "Court"]
-    rows = [(r[1], r[2], r[3], r[4], r[5]) for r in existing]
-    history_headers = ["Court", "Hearing_date", "Purpose"]
-    history_rows = [(r[0], r[1], r[2]) for r in hist_rows]
+    rows = [
+        (
+            Span(r[1] or "", cls="font-medium text-stone-900"),
+            Span(r[2] or "", cls="tabular-nums whitespace-nowrap text-stone-600"),
+            r[3] or "",
+            r[4] or "",
+            r[5] or "",
+        )
+        for r in existing
+    ]
+    history_headers = ["Court", "Hearing Date", "Purpose"]
+    history_rows = [
+        (
+            r[0] or "",
+            Span(r[1] or "", cls="tabular-nums whitespace-nowrap font-medium text-stone-800"),
+            r[2] or "",
+        )
+        for r in hist_rows
+    ]
     return Div(
-        data_table(headers, rows, table_id="caseTable"),
-        data_table(history_headers, history_rows, table_id="historyTable"),
-        cls="space-y-4",
+        data_table(headers, rows, table_id="caseTable", title="Case Overview"),
+        data_table(history_headers, history_rows, table_id="historyTable", title="Hearing History"),
+        cls="space-y-6",
     )
 
 
@@ -116,8 +132,8 @@ def register(rt):
             results_inner = db_case_lookup_fragment(cnr, session["user_id"])
         else:
             results_inner = Div(
-                P("Enter a CNR and click Fetch.", cls="text-gray-500 p-4"),
-                cls="space-y-4",
+                P("Enter a CNR and click Fetch.", cls="text-stone-500 text-sm"),
+                cls="app-card border-dashed p-8 text-center",
             )
         return layout(
             Div(
@@ -147,7 +163,7 @@ def register(rt):
             return Div(
                 Modal(
                     ModalTitle("Case already exists"),
-                    ModalCloseButton("Close", cls=ButtonT.destructive, onclick="window.location='/case'"),
+                    ModalCloseButton("Close", cls="app-btn-primary", onclick="window.location='/case'"),
                     id="my-modal",
                 ),
                 Script("UIkit.modal('#my-modal').show();"),
@@ -248,6 +264,11 @@ def register(rt):
         case = get_case_for_user(uid, case_id)
         if not case:
             return error_banner("Case not found.", dismiss=False)
+        if not hearing_due_or_crossed(case.get("next_hearing_date")):
+            return error_banner(
+                "Refresh is only available on or after the next hearing date.",
+                dismiss=False,
+            )
 
         logger.info("refresh_case start case_id=%s user_id=%s", case_id, uid)
         scraped = await scrape_ecourts(case["cnr_number"])
