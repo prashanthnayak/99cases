@@ -310,6 +310,26 @@ def company_title():
     )
 
 
+def _login_chakra():
+    # Trace the nine triangles of shri.png, then reveal the original artwork.
+    return Div(
+        NotStr("""
+            <svg viewBox="-380 -380 760 760" stroke="currentColor" fill="none"
+                 stroke-width="9" stroke-linejoin="round">
+              <circle r="365" pathLength="1"/>
+              <path d="M0 -360 L350 90 H-350 Z M0 -257 L260 172 H-260 Z
+                       M0 -161 L195 255 H-195 Z M0 -90 L75 41 H-75 Z
+                       M0 360 L350 -90 H-350 Z M0 255 L253 -161 H-253 Z
+                       M0 172 L124 -52 H-124 Z M0 90 L96 -12 H-96 Z
+                       M0 41 L228 -257 H-228 Z"/>
+            </svg>
+        """),
+        Img(src="/shri.png", alt=""),
+        cls="login-chakra",
+        aria_hidden="true",
+    )
+
+
 def login_page(csrf_token: str):
     return (
         Title("Login — 99Cases"),
@@ -319,67 +339,113 @@ def login_page(csrf_token: str):
                 """
     body { margin: 0; }
     .login-backdrop {
-        background-color: #faf9f7;
-        background-image:
-            radial-gradient(ellipse 70% 45% at 50% -8%, rgba(15, 107, 76, 0.09), transparent 70%),
-            radial-gradient(ellipse 50% 40% at 85% 95%, rgba(214, 211, 205, 0.35), transparent 65%);
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100svh;
+        padding: 1.5rem 1rem;
+        background: radial-gradient(ellipse at 50% 25%, #edf5ef, transparent 65%), var(--bg-canvas);
+    }
+    .login-chakra {
+        position: relative;
+        width: 4.5rem;
+        aspect-ratio: 1;
+        margin: 0 auto 1rem;
+        color: var(--brand-emerald);
+        overflow: hidden;
+    }
+    .login-chakra img {
+        position: absolute;
+        /* Crop the PNG's white margins to align with the SVG. */
+        inset: -13%;
+        width: 126%;
+        max-width: none;
+        height: 126%;
+        object-fit: cover;
+        object-position: top;
+    }
+    .login-chakra svg { opacity: 0; }
+    @media (prefers-reduced-motion: no-preference) {
+        .login-chakra svg { animation: chakra-outline 3s ease-in-out; }
+        .login-chakra circle { --length: 1; }
+        .login-chakra path { --length: 1900; }
+        .login-chakra :is(circle, path) {
+            stroke-dasharray: var(--length);
+            animation: chakra-trace 2s ease-in-out;
+        }
+        .login-chakra img { animation: chakra-fill 3s ease-in-out; }
+    }
+    @keyframes chakra-outline {
+        0%, 65% { opacity: 1; }
+    }
+    @keyframes chakra-trace {
+        from { stroke-dashoffset: var(--length); }
+    }
+    @keyframes chakra-fill {
+        0%, 55% { opacity: .12; }
     }
     .login-card {
-        background-color: #ffffff;
-        border: 1px solid #e5e2dc;
+        width: min(100%, 26rem);
+        padding: clamp(1.5rem, 5vw, 2.5rem);
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
         border-radius: 1rem;
-        box-shadow: 0 10px 30px rgba(24, 24, 27, 0.06), 0 1px 2px rgba(24, 24, 27, 0.04);
+        box-shadow: 0 12px 36px rgba(16, 64, 45, .06), 0 2px 4px rgba(16, 64, 45, .03);
+    }
+    .login-card .app-input, .login-card .app-btn-primary { height: 2.875rem; }
+    @media (max-width: 640px) {
+        .login-card .app-input { font-size: 1rem; }
     }
 """
             ),
-            Div(
+            Main(
                 Div(
-                    Div(
-                        Div(
-                            Img(src="/shri.png", alt="99Cases logo", cls="w-8 h-8 object-contain"),
-                            cls="w-12 h-12 rounded-2xl bg-white border border-stone-200/90 flex items-center justify-center mx-auto mb-4 shadow-xs",
-                        ),
-                        H1("99Cases", cls="text-2xl font-bold text-stone-900 text-center tracking-tight"),
-                        P("Legal Case Management", cls="text-stone-500 text-center mt-1 text-sm"),
-                        cls="mb-7",
-                    ),
-                    Form(
-                        Div(cls="min-h-0", id="error-msg"),
-                        Div(
-                            LabelInput(
-                                "Username",
-                                name="username",
-                                id="username",
-                                placeholder="Enter your username",
-                                lbl_cls=_lbl,
-                                input_cls=_inp,
-                            ),
-                            LabelInput(
-                                "Password",
-                                name="password",
-                                id="password",
-                                type="password",
-                                placeholder="Enter your password",
-                                lbl_cls=_lbl,
-                                input_cls=_inp,
-                            ),
-                            cls="space-y-4",
-                        ),
-                        Button(
-                            "Login",
-                            type="submit",
-                            cls=f"{_btn_primary} w-full mt-6 !py-2.5",
-                        ),
-                        cls="login-card p-8",
-                        hx_post="/login",
-                        hx_target="#error-msg",
-                        hx_headers=json.dumps({"X-CSRF-Token": csrf_token}),
-                    ),
-                    cls="w-full max-w-sm px-4",
+                    _login_chakra(),
+                    H1("99Cases", cls="text-3xl font-bold text-stone-900 tracking-tight"),
+                    P("Legal Case Management", cls="text-stone-600 mt-1 text-sm"),
+                    cls="text-center mb-8",
                 ),
-                cls="min-h-screen flex items-center justify-center py-12",
+                Form(
+                    Div(id="error-msg", role="alert"),
+                    Div(
+                        LabelInput(
+                            "Username",
+                            name="username",
+                            id="username",
+                            autocomplete="username",
+                            placeholder="Enter your username",
+                            lbl_cls=_lbl,
+                            input_cls=_inp,
+                        ),
+                        LabelInput(
+                            "Password",
+                            name="password",
+                            id="password",
+                            type="password",
+                            autocomplete="current-password",
+                            placeholder="Enter your password",
+                            lbl_cls=_lbl,
+                            input_cls=_inp,
+                        ),
+                        cls="space-y-5",
+                    ),
+                    Button(
+                        "Login",
+                        NotStr(
+                            '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true" '
+                            'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'
+                            '<path d="M4 12h16m-6-6 6 6-6 6"/></svg>'
+                        ),
+                        type="submit",
+                        cls=f"{_btn_primary} w-full gap-2 mt-7",
+                    ),
+                    hx_post="/login",
+                    hx_target="#error-msg",
+                    hx_headers=json.dumps({"X-CSRF-Token": csrf_token}),
+                ),
+                cls="login-card",
             ),
-            cls="login-backdrop min-h-screen",
+            cls="login-backdrop",
         ),
     )
 
