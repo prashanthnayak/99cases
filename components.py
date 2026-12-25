@@ -385,29 +385,16 @@ def login_page(csrf_token: str):
 
 
 def ex_card3(total_cases: int, hearings_today: int, appointments_today: int):
-    def dash_card(name, value, accent_cls="text-stone-900", badge_cls="", badge_text=""):
+    def dash_card(name, value, accent_cls="text-stone-900"):
         return Div(
-            Div(
-                P(name, cls="text-[11px] font-semibold uppercase tracking-wider text-stone-500"),
-                Span(badge_text, cls=f"inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {badge_cls}")
-                if badge_text
-                else None,
-                cls="flex items-center justify-between gap-2",
-            ),
+            P(name, cls="text-[11px] font-semibold uppercase tracking-wider text-stone-500"),
             P(str(value), cls=f"text-3xl font-semibold tracking-tight tabular-nums mt-2 {accent_cls}"),
             cls="app-card px-5 py-4",
         )
 
-    hearing_badge_cls = (
-        "bg-stone-100 text-stone-700 border border-stone-200"
-        if hearings_today > 0
-        else "bg-stone-50 text-stone-500 border border-stone-200"
-    )
-    hearing_badge_txt = "Due today" if hearings_today > 0 else "Clear"
-
     team = [
         dash_card("Total Cases", total_cases),
-        dash_card("Hearings Today", hearings_today, badge_cls=hearing_badge_cls, badge_text=hearing_badge_txt),
+        dash_card("Hearings Today", hearings_today),
         dash_card("Appointments Today", appointments_today),
     ]
     return Div(*team, cls="grid grid-cols-1 sm:grid-cols-3 gap-4")
