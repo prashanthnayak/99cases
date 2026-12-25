@@ -207,23 +207,24 @@ hdrs = (
         align-items: center;
         justify-content: center;
         border-radius: 0.45rem;
-        background-color: var(--cta-bg);
+        background-color: #44403c;
         color: #faf9f7;
-        border: 1px solid var(--cta-bg);
+        border: 1px solid #44403c;
         padding: 0.3125rem 0.75rem;
         font-size: 0.75rem;
         font-weight: 500;
         white-space: nowrap;
-        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.1);
-        transition: background-color 150ms ease, box-shadow 150ms ease;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.08);
+        transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
         cursor: pointer;
     }
     .refresh-btn-enabled:hover {
-        background-color: var(--cta-hover);
+        background-color: #292524;
+        border-color: #292524;
     }
     .refresh-btn-enabled:focus {
         outline: none;
-        box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.18);
+        box-shadow: 0 0 0 3px rgba(68, 64, 60, 0.2);
     }
     .refresh-btn-disabled {
         display: inline-flex;
