@@ -88,6 +88,21 @@ def test_unreadable_dates_are_not_stored_raw():
     assert hearing_due_or_crossed("01-01-2099") is False
 
 
+def test_refresh_button_disabled_before_hearing_and_enabled_on_or_after():
+    from fasthtml.common import to_xml
+    from components import refresh_button
+
+    future_html = to_xml(refresh_button(1, "01-01-2099"))
+    assert "disabled" in future_html
+    assert "refresh-btn-disabled" in future_html
+    assert "hx-post" not in future_html
+
+    due_html = to_xml(refresh_button(1, "01-01-2020"))
+    assert "refresh-btn-enabled" in due_html
+    assert "hx-post=\"/refresh_case\"" in due_html
+    assert "disabled" not in due_html
+
+
 def test_duplicate_cnr_blocked_by_unique_index():
     uid = create_user("dupuser", "dup@example.com", "QaPass123!")
     insertion(

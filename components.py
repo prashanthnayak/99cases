@@ -143,22 +143,24 @@ def MonsterForm(case):
 
 
 def refresh_button(case_id: int, next_hearing_date: str):
-    due = hearing_due_or_crossed(next_hearing_date)
-    cls = "refresh-pill-due" if due else "refresh-pill-ahead"
-    title = (
-        "Hearing date is today or already passed — refresh or update"
-        if due
-        else "Refresh this case from eCourts"
-    )
+    if not hearing_due_or_crossed(next_hearing_date):
+        return Button(
+            "Refresh",
+            type="button",
+            disabled=True,
+            aria_disabled="true",
+            title="Refresh is enabled once the next hearing date is reached or passed",
+            cls="refresh-btn-disabled",
+        )
     return Button(
         "Refresh",
         type="button",
-        title=title,
+        title="Refresh this case from eCourts",
         hx_post="/refresh_case",
         hx_vals=json.dumps({"case_id": int(case_id)}),
         hx_target="#refresh-panel",
         hx_swap="innerHTML",
-        cls=cls,
+        cls="refresh-btn-enabled",
     )
 
 

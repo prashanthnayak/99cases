@@ -6,7 +6,7 @@ from fasthtml.common import *
 from monsterui.all import *
 
 from capsolver_ecourts import scrape_ecourts
-from date_normalize import normalize_date_for_db, parse_strict_date
+from date_normalize import hearing_due_or_crossed, normalize_date_for_db, parse_strict_date
 from components import (
     ClientDetails,
     MonsterForm,
@@ -264,6 +264,11 @@ def register(rt):
         case = get_case_for_user(uid, case_id)
         if not case:
             return error_banner("Case not found.", dismiss=False)
+        if not hearing_due_or_crossed(case.get("next_hearing_date")):
+            return error_banner(
+                "Refresh is only available on or after the next hearing date.",
+                dismiss=False,
+            )
 
         logger.info("refresh_case start case_id=%s user_id=%s", case_id, uid)
         scraped = await scrape_ecourts(case["cnr_number"])

@@ -73,7 +73,7 @@ def register(rt):
                     rows,
                     table_id="maintable",
                     title="Cases",
-                    subtitle="Refresh is blue while the next hearing is ahead, and amber when today or already passed.",
+                    subtitle="Refresh is enabled once the next hearing date is reached or passed.",
                     non_sortable_last=True,
                 ),
                 cls="space-y-6",

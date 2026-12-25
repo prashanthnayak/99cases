@@ -188,43 +188,42 @@ hdrs = (
         color: var(--brand-emerald-hover);
         text-decoration: underline;
     }
-    .refresh-pill-ahead {
+    .refresh-btn-enabled {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border-radius: 0.45rem;
-        background-color: #eff6ff;
-        color: #1d4ed8;
-        border: 1px solid #bfdbfe;
-        padding: 0.3125rem 0.7rem;
+        background-color: var(--cta-bg);
+        color: #faf9f7;
+        border: 1px solid var(--cta-bg);
+        padding: 0.3125rem 0.75rem;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 500;
         white-space: nowrap;
-        transition: background-color 150ms ease, border-color 150ms ease;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.1);
+        transition: background-color 150ms ease, box-shadow 150ms ease;
         cursor: pointer;
     }
-    .refresh-pill-ahead:hover {
-        background-color: #dbeafe;
-        border-color: #93c5fd;
+    .refresh-btn-enabled:hover {
+        background-color: var(--cta-hover);
     }
-    .refresh-pill-due {
+    .refresh-btn-enabled:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.18);
+    }
+    .refresh-btn-disabled {
         display: inline-flex;
         align-items: center;
         justify-content: center;
         border-radius: 0.45rem;
-        background-color: #fffbeb;
-        color: #92400e;
-        border: 1px solid #fcd34d;
-        padding: 0.3125rem 0.7rem;
+        background-color: var(--bg-sidebar);
+        color: #8c857d;
+        border: 1px solid var(--border-hairline);
+        padding: 0.3125rem 0.75rem;
         font-size: 0.75rem;
-        font-weight: 600;
+        font-weight: 500;
         white-space: nowrap;
-        transition: background-color 150ms ease, border-color 150ms ease;
-        cursor: pointer;
-    }
-    .refresh-pill-due:hover {
-        background-color: #fef3c7;
-        border-color: #f59e0b;
+        cursor: not-allowed;
     }
 
     /* Unified Warm-Editorial DataTables theme */
