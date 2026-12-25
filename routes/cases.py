@@ -163,7 +163,7 @@ def register(rt):
             return Div(
                 Modal(
                     ModalTitle("Case already exists"),
-                    ModalCloseButton("Close", cls=ButtonT.destructive, onclick="window.location='/case'"),
+                    ModalCloseButton("Close", cls="app-btn-primary", onclick="window.location='/case'"),
                     id="my-modal",
                 ),
                 Script("UIkit.modal('#my-modal').show();"),

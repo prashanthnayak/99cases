@@ -94,6 +94,20 @@ hdrs = (
         border: 1px solid var(--border-hairline);
         color: var(--ink-secondary);
     }
+    .app-banner-notice {
+        background-color: var(--bg-sidebar);
+        border: 1px solid var(--border-control);
+        border-left: 3px solid var(--cta-bg);
+        border-radius: 0.5rem;
+        color: var(--ink-primary);
+    }
+    .app-banner-success {
+        background-color: var(--brand-emerald-tint);
+        border: 1px solid #c6e6d7;
+        border-left: 3px solid var(--brand-emerald);
+        border-radius: 0.5rem;
+        color: var(--ink-primary);
+    }
     .app-input {
         width: 100%;
         border-radius: 0.5rem;
@@ -396,7 +410,7 @@ async def server_error(request, exc):
         """<!DOCTYPE html><html><head><title>500 — 99Cases</title></head>
 <body style="font-family:Inter,system-ui,sans-serif;background:#faf9f7;color:#18181b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
 <div style="background:#fff;border:1px solid #e5e2dc;border-radius:1rem;padding:2.5rem 3rem;text-align:center;box-shadow:0 4px 20px rgba(24,24,27,.05);max-width:26rem;">
-<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin:0;">Error 500</p>
+<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#57534e;margin:0;">Error 500</p>
 <h1 style="font-size:1.5rem;font-weight:700;margin:0.5rem 0;">Something went wrong</h1>
 <p style="color:#78716c;font-size:0.9rem;margin:0 0 1.5rem;">An unexpected error occurred. Please try again.</p>
 <a href="/dashboard" style="display:inline-block;background:#1c1917;color:#faf9f7;text-decoration:none;font-weight:500;font-size:0.875rem;padding:0.625rem 1.25rem;border-radius:0.5rem;">Go to Dashboard</a>

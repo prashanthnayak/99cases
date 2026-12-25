@@ -409,17 +409,16 @@ def ex_card3(total_cases: int, hearings_today: int, appointments_today: int):
             cls="app-card px-5 py-4",
         )
 
-    hearing_accent = "text-amber-700" if hearings_today > 0 else "text-stone-900"
     hearing_badge_cls = (
-        "bg-amber-50 text-amber-800 border border-amber-200"
+        "bg-stone-100 text-stone-700 border border-stone-200"
         if hearings_today > 0
-        else "bg-emerald-50 text-emerald-800 border border-emerald-200"
+        else "bg-stone-50 text-stone-500 border border-stone-200"
     )
     hearing_badge_txt = "Due today" if hearings_today > 0 else "Clear"
 
     team = [
         dash_card("Total Cases", total_cases),
-        dash_card("Hearings Today", hearings_today, accent_cls=hearing_accent, badge_cls=hearing_badge_cls, badge_text=hearing_badge_txt),
+        dash_card("Hearings Today", hearings_today, badge_cls=hearing_badge_cls, badge_text=hearing_badge_txt),
         dash_card("Appointments Today", appointments_today),
     ]
     return Div(*team, cls="grid grid-cols-1 sm:grid-cols-3 gap-4")
@@ -485,15 +484,15 @@ def _flash_dismiss_attrs():
 
 
 def error_banner(msg: str, *, dismiss: bool = True):
-    cls = "rounded-lg border border-red-200 bg-red-50/90 px-4 py-3 mb-4"
+    cls = "app-banner-notice px-4 py-3 mb-4"
     extra = _flash_dismiss_attrs() if dismiss else {}
-    return Div(P(msg, cls="text-red-800 text-sm font-medium"), cls=cls, **extra)
+    return Div(P(msg, cls="text-stone-900 text-sm font-medium"), cls=cls, **extra)
 
 
 def success_banner(msg: str, *, dismiss: bool = True):
-    cls = "rounded-lg border border-emerald-200 bg-emerald-50/90 px-4 py-3 mb-4"
+    cls = "app-banner-success px-4 py-3 mb-4"
     extra = _flash_dismiss_attrs() if dismiss else {}
-    return Div(P(msg, cls="text-emerald-900 text-sm font-medium"), cls=cls, **extra)
+    return Div(P(msg, cls="text-stone-900 text-sm font-medium"), cls=cls, **extra)
 
 
 def AppointmentForm():
