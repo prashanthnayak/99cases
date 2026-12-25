@@ -79,8 +79,8 @@ def db_case_lookup_fragment(cnr: str, user_id: int):
     headers = ["Client", "Phone", "Reg No", "Case Type", "Court"]
     rows = [
         (
-            Span(r[1] or "", cls="font-medium text-slate-900"),
-            Span(r[2] or "", cls="tabular-nums whitespace-nowrap text-slate-600"),
+            Span(r[1] or "", cls="font-medium text-stone-900"),
+            Span(r[2] or "", cls="tabular-nums whitespace-nowrap text-stone-600"),
             r[3] or "",
             r[4] or "",
             r[5] or "",
@@ -91,7 +91,7 @@ def db_case_lookup_fragment(cnr: str, user_id: int):
     history_rows = [
         (
             r[0] or "",
-            Span(r[1] or "", cls="tabular-nums whitespace-nowrap font-medium text-slate-800"),
+            Span(r[1] or "", cls="tabular-nums whitespace-nowrap font-medium text-stone-800"),
             r[2] or "",
         )
         for r in hist_rows
@@ -132,8 +132,8 @@ def register(rt):
             results_inner = db_case_lookup_fragment(cnr, session["user_id"])
         else:
             results_inner = Div(
-                P("Enter a CNR and click Fetch.", cls="text-slate-500 text-sm"),
-                cls="bg-white rounded-xl border border-dashed border-slate-300 p-8 text-center",
+                P("Enter a CNR and click Fetch.", cls="text-stone-500 text-sm"),
+                cls="app-card border-dashed p-8 text-center",
             )
         return layout(
             Div(

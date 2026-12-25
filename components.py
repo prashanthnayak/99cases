@@ -5,21 +5,10 @@ from monsterui.all import *
 
 from date_normalize import hearing_due_or_crossed, today_court_str
 
-_lbl = "block text-sm font-medium text-slate-700 mb-1"
-_inp = (
-    "w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 "
-    "placeholder-slate-400 shadow-sm focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 focus:outline-none"
-)
-_btn_primary = (
-    "inline-flex items-center justify-center rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium "
-    "text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600/40 "
-    "transition-colors cursor-pointer"
-)
-_btn_secondary = (
-    "inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2.5 "
-    "text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50 hover:text-slate-900 "
-    "focus:outline-none focus:ring-2 focus:ring-slate-400/30 transition-colors cursor-pointer"
-)
+_lbl = "block text-sm font-medium text-stone-700 mb-1"
+_inp = "app-input"
+_btn_primary = "app-btn-primary"
+_btn_secondary = "app-btn-secondary"
 
 _NAV_ICONS = {
     "/dashboard": (
@@ -52,10 +41,10 @@ _PAGE_TITLES = {
 def MonsterForm1(cnr_prefill: str = ""):
     return Div(
         Div(
-            H2("Add Case", cls="text-xl font-semibold text-slate-900 tracking-tight"),
+            H2("Add Case", cls="text-xl font-semibold text-stone-900 tracking-tight"),
             P(
                 "Enter a 16-character eCourts CNR number to fetch case details.",
-                cls="text-sm text-slate-500 mt-1",
+                cls="text-sm text-stone-500 mt-1",
             ),
             cls="mb-5",
         ),
@@ -91,7 +80,7 @@ def MonsterForm1(cnr_prefill: str = ""):
             ),
             cls="flex flex-col sm:flex-row sm:items-end gap-3",
         ),
-        cls="bg-white rounded-xl border border-slate-200 p-6 shadow-sm",
+        cls="app-card p-6",
         id="monsterform1",
     )
 
@@ -108,9 +97,9 @@ def MonsterForm(case):
     fhistorylist = case.get("case_history", [])
     return Div(
         Div(
-            H2("Case Details", cls="text-lg font-semibold text-slate-900"),
-            P("Review the fetched details and add client contact information before saving.", cls="text-sm text-slate-500 mt-0.5"),
-            cls="mb-5 pb-4 border-b border-slate-100",
+            H2("Case Details", cls="text-lg font-semibold text-stone-900"),
+            P("Review the fetched details and add client contact information before saving.", cls="text-sm text-stone-500 mt-0.5"),
+            cls="mb-5 pb-4 border-b app-card-divider",
         ),
         Div(id="savecase-errors", cls="min-h-0"),
         Form(
@@ -141,27 +130,21 @@ def MonsterForm(case):
             ),
             Div(
                 Button("Save Case", type="submit", cls=_btn_primary),
-                cls="flex justify-end mt-6 pt-5 border-t border-slate-100",
+                cls="flex justify-end mt-6 pt-5 border-t app-card-divider",
             ),
             hx_post="/savecase",
             hx_target="#savecase-errors",
             hx_swap="innerHTML",
             hx_disabled_elt='button[type="submit"]',
         ),
-        cls="space-y-4 p-6 bg-white rounded-xl border border-slate-200 shadow-sm",
+        cls="space-y-4 p-6 app-card",
         id="result",
     )
 
 
 def refresh_button(case_id: int, next_hearing_date: str):
     due = hearing_due_or_crossed(next_hearing_date)
-    cls = (
-        "inline-flex items-center justify-center rounded-lg bg-amber-500 hover:bg-amber-600 "
-        "text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
-        if due
-        else "inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 "
-        "text-white px-3 py-1.5 text-xs font-semibold shadow-sm transition-colors whitespace-nowrap cursor-pointer"
-    )
+    cls = "refresh-pill-due" if due else "refresh-pill-ahead"
     title = (
         "Hearing date is today or already passed — refresh or update"
         if due
@@ -184,7 +167,7 @@ def manual_refresh_form(case: dict, message: str):
         error_banner(message, dismiss=False),
         P(
             f"Update {case.get('cnr_number') or 'this case'} from the cause list or papers.",
-            cls="text-sm text-slate-600 mb-4",
+            cls="text-sm text-stone-600 mb-4",
         ),
         Form(
             Input(type="hidden", name="case_id", value=str(case["id"])),
@@ -219,13 +202,13 @@ def manual_refresh_form(case: dict, message: str):
             ),
             Div(
                 Button("Save update", type="submit", cls=_btn_primary),
-                cls="flex justify-end mt-5 pt-4 border-t border-slate-100",
+                cls="flex justify-end mt-5 pt-4 border-t app-card-divider",
             ),
             hx_post="/manual_refresh_case",
             hx_target="#refresh-panel",
             hx_swap="innerHTML",
         ),
-        cls="p-6 bg-white rounded-xl border border-slate-200 shadow-sm",
+        cls="p-6 app-card",
         id="manual-refresh-form",
     )
 
@@ -233,10 +216,10 @@ def manual_refresh_form(case: dict, message: str):
 def ClientDetails(cnr_prefill: str = ""):
     return Div(
         Div(
-            H2("Clients & Case History", cls="text-xl font-semibold text-slate-900 tracking-tight"),
+            H2("Clients & Case History", cls="text-xl font-semibold text-stone-900 tracking-tight"),
             P(
                 "Look up a saved case and its hearing history by CNR number.",
-                cls="text-sm text-slate-500 mt-1",
+                cls="text-sm text-stone-500 mt-1",
             ),
             cls="mb-5",
         ),
@@ -267,7 +250,7 @@ def ClientDetails(cnr_prefill: str = ""):
             cls="flex flex-col sm:flex-row sm:items-end gap-3",
         ),
         id="client-search",
-        cls="bg-white rounded-xl border border-slate-200 p-6 shadow-sm",
+        cls="app-card p-6",
     )
 
 
@@ -286,13 +269,13 @@ def page_headers(request):
                     type="button",
                     onclick="toggleMobileNav()",
                     aria_label="Toggle navigation",
-                    cls="md:hidden inline-flex items-center justify-center rounded-lg border border-slate-200 p-2 text-slate-600 hover:bg-slate-100 mr-3",
+                    cls="md:hidden inline-flex items-center justify-center rounded-lg border border-stone-200 p-2 text-stone-600 hover:bg-stone-100 mr-3",
                 ),
                 Div(
-                    P(section, cls="text-xs font-semibold uppercase tracking-wider text-blue-600"),
+                    P(section, cls="text-[11px] font-semibold uppercase tracking-wider text-stone-500 leading-none"),
                     H2(
                         f"Diary of Advocate {display_name}",
-                        cls="text-base sm:text-lg font-semibold text-slate-900 truncate",
+                        cls="text-base sm:text-[17px] font-semibold text-stone-900 truncate mt-1 leading-tight",
                     ),
                     cls="min-w-0",
                 ),
@@ -301,24 +284,20 @@ def page_headers(request):
             Div(
                 Span(
                     f"IST · {today_court_str()}",
-                    cls="hidden sm:inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-600 tabular-nums",
+                    cls="hidden sm:inline-flex items-center rounded-full app-pill-date px-3 py-1 text-xs font-medium tabular-nums",
                 ),
                 Button(
                     "Logout",
                     type="button",
-                    cls=(
-                        "inline-flex items-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 "
-                        "text-sm font-medium text-slate-600 hover:border-red-200 hover:bg-red-50 "
-                        "hover:text-red-700 transition-colors cursor-pointer"
-                    ),
+                    cls="app-btn-secondary !py-1.5 !px-3.5 !text-sm",
                     hx_post="/logout",
                     hx_swap="none",
                 ),
                 cls="flex items-center gap-3 shrink-0",
             ),
-            cls="flex items-center justify-between gap-4",
+            cls="flex items-center justify-between gap-4 w-full",
         ),
-        cls="bg-white border-b border-slate-200 px-4 sm:px-8 py-3.5 sticky top-0 z-20",
+        cls="app-topbar h-16 px-4 sm:px-8 flex items-center sticky top-0 z-20",
     )
 
 
@@ -326,17 +305,17 @@ def company_title():
     return Div(
         Div(
             Div(
-                Img(src="/shri.png", alt="99Cases logo", cls="w-8 h-8 object-contain brand-logo-slate"),
-                cls="w-10 h-10 rounded-xl bg-white/95 flex items-center justify-center shrink-0 shadow-sm",
+                Img(src="/shri.png", alt="99Cases logo", cls="w-7 h-7 object-contain"),
+                cls="w-9 h-9 rounded-lg bg-white border border-stone-200/90 flex items-center justify-center shrink-0 shadow-xs",
             ),
             Div(
-                H1("99Cases", cls="text-lg font-bold text-white tracking-tight leading-tight"),
-                P("Legal Case Management", cls="text-xs text-slate-400 leading-tight mt-0.5"),
+                H1("99Cases", cls="text-[15px] font-bold text-stone-900 tracking-tight leading-tight"),
+                P("Legal Case Management", cls="text-[11px] text-stone-500 leading-tight mt-0.5"),
                 cls="min-w-0",
             ),
-            cls="flex items-center gap-3",
+            cls="flex items-center gap-2.5",
         ),
-        cls="px-5 py-5 border-b border-slate-800",
+        cls="h-16 px-4 flex items-center border-b border-stone-200/80",
     )
 
 
@@ -344,86 +323,96 @@ def login_page(csrf_token: str):
     return (
         Title("Login — 99Cases"),
         Div(
-        Meta(name="csrf-token", content=csrf_token),
-        Style(
-            """
+            Meta(name="csrf-token", content=csrf_token),
+            Style(
+                """
     body { margin: 0; }
     .login-backdrop {
-        background:
-            radial-gradient(circle at 20% 20%, rgba(37, 99, 235, 0.22), transparent 45%),
-            radial-gradient(circle at 80% 80%, rgba(30, 64, 175, 0.2), transparent 45%),
-            linear-gradient(160deg, #0f172a 0%, #1e293b 55%, #0f172a 100%);
+        background-color: #faf9f7;
+        background-image:
+            radial-gradient(ellipse 70% 45% at 50% -8%, rgba(15, 107, 76, 0.09), transparent 70%),
+            radial-gradient(ellipse 50% 40% at 85% 95%, rgba(214, 211, 205, 0.35), transparent 65%);
+    }
+    .login-card {
+        background-color: #ffffff;
+        border: 1px solid #e5e2dc;
+        border-radius: 1rem;
+        box-shadow: 0 10px 30px rgba(24, 24, 27, 0.06), 0 1px 2px rgba(24, 24, 27, 0.04);
     }
 """
-        ),
-        Div(
+            ),
             Div(
                 Div(
                     Div(
-                        Img(src="/shri.png", alt="99Cases logo", cls="w-9 h-9 object-contain brand-logo-slate"),
-                        cls="w-12 h-12 rounded-2xl bg-white/95 flex items-center justify-center mx-auto mb-4 shadow-md",
-                    ),
-                    H1("99Cases", cls="text-3xl font-bold text-white text-center tracking-tight"),
-                    P("Legal Case Management", cls="text-slate-300 text-center mt-1.5 text-sm"),
-                    cls="mb-7",
-                ),
-                Form(
-                    Div(cls="min-h-0", id="error-msg"),
-                    Div(
-                        LabelInput(
-                            "Username",
-                            name="username",
-                            id="username",
-                            placeholder="Enter your username",
-                            lbl_cls=_lbl,
-                            input_cls=_inp,
+                        Div(
+                            Img(src="/shri.png", alt="99Cases logo", cls="w-8 h-8 object-contain"),
+                            cls="w-12 h-12 rounded-2xl bg-white border border-stone-200/90 flex items-center justify-center mx-auto mb-4 shadow-xs",
                         ),
-                        LabelInput(
-                            "Password",
-                            name="password",
-                            id="password",
-                            type="password",
-                            placeholder="Enter your password",
-                            lbl_cls=_lbl,
-                            input_cls=_inp,
+                        H1("99Cases", cls="text-2xl font-bold text-stone-900 text-center tracking-tight"),
+                        P("Legal Case Management", cls="text-stone-500 text-center mt-1 text-sm"),
+                        cls="mb-7",
+                    ),
+                    Form(
+                        Div(cls="min-h-0", id="error-msg"),
+                        Div(
+                            LabelInput(
+                                "Username",
+                                name="username",
+                                id="username",
+                                placeholder="Enter your username",
+                                lbl_cls=_lbl,
+                                input_cls=_inp,
+                            ),
+                            LabelInput(
+                                "Password",
+                                name="password",
+                                id="password",
+                                type="password",
+                                placeholder="Enter your password",
+                                lbl_cls=_lbl,
+                                input_cls=_inp,
+                            ),
+                            cls="space-y-4",
                         ),
-                        cls="space-y-4",
+                        Button(
+                            "Login",
+                            type="submit",
+                            cls=f"{_btn_primary} w-full mt-6 !py-2.5",
+                        ),
+                        cls="login-card p-8",
+                        hx_post="/login",
+                        hx_target="#error-msg",
+                        hx_headers=json.dumps({"X-CSRF-Token": csrf_token}),
                     ),
-                    Button(
-                        "Login",
-                        type="submit",
-                        cls=f"{_btn_primary} w-full mt-6 py-2.5",
-                    ),
-                    cls="bg-white p-8 rounded-2xl shadow-xl border border-slate-200/80",
-                    hx_post="/login",
-                    hx_target="#error-msg",
-                    hx_headers=json.dumps({"X-CSRF-Token": csrf_token}),
+                    cls="w-full max-w-sm px-4",
                 ),
-                cls="w-full max-w-sm px-4",
+                cls="min-h-screen flex items-center justify-center py-12",
             ),
-            cls="min-h-screen flex items-center justify-center py-12",
+            cls="login-backdrop min-h-screen",
         ),
-        cls="login-backdrop min-h-screen",
-    ),
     )
 
 
 def ex_card3(total_cases: int, hearings_today: int, appointments_today: int):
-    def dash_card(name, value, accent_cls="text-slate-900", badge_cls="bg-slate-100 text-slate-600", badge_text=""):
+    def dash_card(name, value, accent_cls="text-stone-900", badge_cls="", badge_text=""):
         return Div(
             Div(
-                P(name, cls="text-xs font-semibold uppercase tracking-wider text-slate-500"),
-                Span(badge_text, cls=f"inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium {badge_cls}")
+                P(name, cls="text-[11px] font-semibold uppercase tracking-wider text-stone-500"),
+                Span(badge_text, cls=f"inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium {badge_cls}")
                 if badge_text
                 else None,
                 cls="flex items-center justify-between gap-2",
             ),
-            P(str(value), cls=f"text-3xl font-bold tracking-tight tabular-nums mt-2 {accent_cls}"),
-            cls="bg-white rounded-xl border border-slate-200 px-5 py-4 shadow-sm",
+            P(str(value), cls=f"text-3xl font-semibold tracking-tight tabular-nums mt-2 {accent_cls}"),
+            cls="app-card px-5 py-4",
         )
 
-    hearing_accent = "text-blue-700" if hearings_today > 0 else "text-slate-900"
-    hearing_badge_cls = "bg-amber-50 text-amber-700 border border-amber-200" if hearings_today > 0 else "bg-slate-100 text-slate-500"
+    hearing_accent = "text-amber-700" if hearings_today > 0 else "text-stone-900"
+    hearing_badge_cls = (
+        "bg-amber-50 text-amber-800 border border-amber-200"
+        if hearings_today > 0
+        else "bg-emerald-50 text-emerald-800 border border-emerald-200"
+    )
     hearing_badge_txt = "Due today" if hearings_today > 0 else "Clear"
 
     team = [
@@ -461,9 +450,9 @@ def data_table(
 """
     card_head = (
         Div(
-            H3(title, cls="text-base font-semibold text-slate-900"),
-            P(subtitle, cls="text-xs text-slate-500 mt-0.5") if subtitle else None,
-            cls="px-6 pt-5 pb-3 border-b border-slate-100",
+            H3(title, cls="text-base font-semibold text-stone-900"),
+            P(subtitle, cls="text-xs text-stone-500 mt-0.5") if subtitle else None,
+            cls="px-6 pt-5 pb-3 border-b app-card-divider",
         )
         if title
         else None
@@ -481,7 +470,7 @@ def data_table(
             cls="p-5 overflow-x-auto",
         ),
         Script(init_js),
-        cls="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden",
+        cls="app-card overflow-hidden",
     )
 
 
@@ -494,15 +483,15 @@ def _flash_dismiss_attrs():
 
 
 def error_banner(msg: str, *, dismiss: bool = True):
-    cls = "rounded-lg border border-red-200 bg-red-50 px-4 py-3 mb-4"
+    cls = "rounded-lg border border-red-200 bg-red-50/90 px-4 py-3 mb-4"
     extra = _flash_dismiss_attrs() if dismiss else {}
-    return Div(P(msg, cls="text-red-700 text-sm font-medium"), cls=cls, **extra)
+    return Div(P(msg, cls="text-red-800 text-sm font-medium"), cls=cls, **extra)
 
 
 def success_banner(msg: str, *, dismiss: bool = True):
-    cls = "rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 mb-4"
+    cls = "rounded-lg border border-emerald-200 bg-emerald-50/90 px-4 py-3 mb-4"
     extra = _flash_dismiss_attrs() if dismiss else {}
-    return Div(P(msg, cls="text-emerald-800 text-sm font-medium"), cls=cls, **extra)
+    return Div(P(msg, cls="text-emerald-900 text-sm font-medium"), cls=cls, **extra)
 
 
 def AppointmentForm():
@@ -562,7 +551,7 @@ def AppointmentForm():
                 type="submit",
                 cls=_btn_primary,
             ),
-            cls="flex flex-wrap justify-end gap-3 mt-6 pt-5 border-t border-slate-100",
+            cls="flex flex-wrap justify-end gap-3 mt-6 pt-5 border-t app-card-divider",
         ),
         cls="space-y-1",
         hx_post="/save_appointment",
@@ -574,14 +563,14 @@ def AppointmentForm():
 def appointment_form_card():
     return Div(
         Div(
-            H3("New appointment", cls="text-lg font-semibold text-slate-900"),
+            H3("New appointment", cls="text-lg font-semibold text-stone-900"),
             P(
                 "Non-court appointments (meetings, deadlines, reminders).",
-                cls="text-sm text-slate-500 mt-0.5 mb-5",
+                cls="text-sm text-stone-500 mt-0.5 mb-5",
             ),
             AppointmentForm(),
         ),
-        cls="p-6 bg-white rounded-xl shadow-sm border border-slate-200",
+        cls="p-6 app-card",
         id="appointment-form",
     )
 
@@ -597,12 +586,8 @@ def Nav(request):
             Span(text, cls="truncate"),
             href=href,
             cls=(
-                "flex items-center gap-3 w-full px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors "
-                + (
-                    "bg-blue-600 text-white shadow-sm"
-                    if is_active
-                    else "text-slate-300 hover:bg-slate-800 hover:text-white"
-                )
+                "flex items-center gap-2.5 w-full px-3 py-2 rounded-lg text-sm font-medium transition-colors "
+                + ("nav-item-active" if is_active else "nav-item-idle")
             ),
         )
 
@@ -630,21 +615,21 @@ def layout(content, request):
             Aside(
                 company_title(),
                 Nav(request),
-                cls="hidden md:flex md:flex-col w-56 shrink-0 bg-slate-900 min-h-screen border-r border-slate-800",
+                cls="hidden md:flex md:flex-col w-56 shrink-0 app-sidebar min-h-screen border-r",
             ),
             # Mobile collapsible nav drawer
             Div(
                 company_title(),
                 Nav(request),
                 id="mobile-nav-drawer",
-                cls="hidden md:hidden bg-slate-900 border-b border-slate-800",
+                cls="hidden md:hidden app-sidebar border-b",
             ),
             # Main column
             Div(
                 page_headers(request),
                 Main(content, cls="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto"),
-                cls="flex-1 flex flex-col min-w-0 min-h-screen bg-slate-50",
+                cls="flex-1 flex flex-col min-w-0 min-h-screen app-canvas",
             ),
-            cls="flex flex-col md:flex-row min-h-screen bg-slate-50",
+            cls="flex flex-col md:flex-row min-h-screen app-canvas",
         ),
     )

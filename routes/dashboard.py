@@ -47,17 +47,17 @@ def register(rt):
 
         rows = [
             (
-                Span(c[1] or "", cls="font-medium text-slate-900 whitespace-nowrap"),
-                Span(c[2] or "", cls="tabular-nums whitespace-nowrap text-slate-600"),
+                Span(c[1] or "", cls="font-medium text-stone-900 whitespace-nowrap"),
+                Span(c[2] or "", cls="tabular-nums whitespace-nowrap text-stone-600"),
                 A(
                     c[3],
                     href=f"/client_details?cnr={quote(c[3], safe='')}",
-                    cls="font-mono-code text-blue-700 hover:text-blue-900 hover:underline font-medium whitespace-nowrap",
+                    cls="font-mono-code cnr-link whitespace-nowrap",
                 ),
                 c[4] or "",
                 c[5] or "",
                 c[6] or "",
-                Span(c[7] or "", cls="tabular-nums whitespace-nowrap font-medium text-slate-800"),
+                Span(c[7] or "", cls="tabular-nums whitespace-nowrap font-medium text-stone-800"),
                 c[8] or "",
                 refresh_button(c[0], c[7] or ""),
             )

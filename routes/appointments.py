@@ -50,10 +50,10 @@ def appointments_table_rows(user_id):
     headers = ["Date", "Title", "Place", "Notes"]
     rows = [
         (
-            Span(e.get("event_date") or "", cls="tabular-nums whitespace-nowrap font-medium text-slate-800"),
-            Span(e.get("event_title") or "", cls="font-medium text-slate-900"),
+            Span(e.get("event_date") or "", cls="tabular-nums whitespace-nowrap font-medium text-stone-800"),
+            Span(e.get("event_title") or "", cls="font-medium text-stone-900"),
             e.get("event_type") or "",
-            Span(e.get("notes") or "", cls="text-slate-600"),
+            Span(e.get("notes") or "", cls="text-stone-600"),
         )
         for e in events_list
     ]
@@ -85,19 +85,16 @@ def register(rt):
             Div(
                 Div(
                     Div(
-                        H2("Appointments", cls="text-xl font-semibold text-slate-900 tracking-tight"),
+                        H2("Appointments", cls="text-xl font-semibold text-stone-900 tracking-tight"),
                         P(
                             "Non-court appointments only (not linked to a case).",
-                            cls="text-slate-500 text-sm mt-1",
+                            cls="text-stone-500 text-sm mt-1",
                         ),
                     ),
                     Button(
                         "Add a new appointment",
                         type="button",
-                        cls=(
-                            "inline-flex items-center justify-center rounded-lg bg-blue-600 hover:bg-blue-700 "
-                            "text-white px-5 py-2.5 text-sm font-medium shadow-sm transition-colors cursor-pointer"
-                        ),
+                        cls="app-btn-primary",
                         hx_get="/appointment_form_fragment",
                         hx_target="#appointment-form-slot",
                         hx_swap="innerHTML",

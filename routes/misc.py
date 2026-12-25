@@ -3,9 +3,9 @@ from starlette.responses import RedirectResponse, Response
 
 _FAVICON_BYTES = (
     b"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'>"
-    b"<rect width='32' height='32' rx='8' fill='#0f172a'/>"
+    b"<rect width='32' height='32' rx='8' fill='#1c1917'/>"
     b"<text x='16' y='21.5' text-anchor='middle' font-family='system-ui,sans-serif' "
-    b"font-size='14' font-weight='700' fill='#ffffff'>99</text>"
+    b"font-size='14' font-weight='700' fill='#faf9f7'>99</text>"
     b"</svg>"
 )
 

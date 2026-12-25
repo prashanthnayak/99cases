@@ -14,9 +14,9 @@ load_dotenv()
 _FAVICON_SVG = (
     "data:image/svg+xml,"
     "%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E"
-    "%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E"
+    "%3Crect width='32' height='32' rx='8' fill='%231c1917'/%3E"
     "%3Ctext x='16' y='21.5' text-anchor='middle' font-family='system-ui,sans-serif' "
-    "font-size='14' font-weight='700' fill='%23ffffff'%3E99%3C/text%3E"
+    "font-size='14' font-weight='700' fill='%23faf9f7'%3E99%3C/text%3E"
     "%3C/svg%3E"
 )
 
@@ -28,7 +28,7 @@ hdrs = (
         rel="stylesheet",
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap",
     ),
-    *Theme.slate.headers(mode="light"),
+    *Theme.stone.headers(mode="light"),
     Link(rel="stylesheet", href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css"),
     Script(src="https://code.jquery.com/jquery-3.7.0.min.js"),
     Script(src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"),
@@ -37,11 +37,25 @@ hdrs = (
     :root {
         --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
         --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+        --bg-canvas: #faf9f7;
+        --bg-sidebar: #f3f2ee;
+        --bg-surface: #ffffff;
+        --bg-subtle: #f7f6f2;
+        --border-hairline: #e5e2dc;
+        --border-control: #d6d3cd;
+        --ink-primary: #18181b;
+        --ink-secondary: #57534e;
+        --ink-muted: #78716c;
+        --cta-bg: #1c1917;
+        --cta-hover: #292524;
+        --brand-emerald: #0f6b4c;
+        --brand-emerald-hover: #0a5239;
+        --brand-emerald-tint: #ecf7f2;
     }
     html, body {
         font-family: var(--font-sans);
-        background-color: #f8fafc;
-        color: #0f172a;
+        background-color: var(--bg-canvas) !important;
+        color: var(--ink-primary);
         -webkit-font-smoothing: antialiased;
     }
     .font-mono-code {
@@ -52,14 +66,171 @@ hdrs = (
     .tabular-nums {
         font-variant-numeric: tabular-nums;
     }
-    .brand-logo-slate {
-        filter: hue-rotate(60deg) saturate(0.85) contrast(1.05);
+
+    /* Unified Mercury/Attio-inspired shell surfaces */
+    .app-canvas {
+        background-color: var(--bg-canvas);
+    }
+    .app-sidebar {
+        background-color: var(--bg-sidebar);
+        border-color: var(--border-hairline);
+    }
+    .app-topbar {
+        background-color: rgba(255, 255, 255, 0.92);
+        backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--border-hairline);
+    }
+    .app-card {
+        background-color: var(--bg-surface);
+        border: 1px solid var(--border-hairline);
+        border-radius: 0.75rem;
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.04);
+    }
+    .app-card-divider {
+        border-color: #f0eee9;
+    }
+    .app-pill-date {
+        background-color: var(--bg-sidebar);
+        border: 1px solid var(--border-hairline);
+        color: var(--ink-secondary);
+    }
+    .app-input {
+        width: 100%;
+        border-radius: 0.5rem;
+        border: 1px solid var(--border-control);
+        background-color: var(--bg-surface);
+        padding: 0.5625rem 0.875rem;
+        font-size: 0.875rem;
+        color: var(--ink-primary);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+        transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .app-input::placeholder {
+        color: #78716c;
+    }
+    .app-input:focus {
+        border-color: var(--brand-emerald);
+        box-shadow: 0 0 0 3px rgba(15, 107, 76, 0.14);
+        outline: none;
+    }
+    .app-btn-primary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background-color: var(--cta-bg);
+        color: #faf9f7;
+        padding: 0.5625rem 1.125rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: 1px solid var(--cta-bg);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.12);
+        transition: background-color 150ms ease, box-shadow 150ms ease;
+        cursor: pointer;
+    }
+    .app-btn-primary:hover {
+        background-color: var(--cta-hover);
+    }
+    .app-btn-primary:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(28, 25, 23, 0.2);
+    }
+    .app-btn-secondary {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.5rem;
+        background-color: var(--bg-surface);
+        color: var(--ink-secondary);
+        padding: 0.5625rem 1rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        border: 1px solid var(--border-control);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.03);
+        transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+        cursor: pointer;
+    }
+    .app-btn-secondary:hover {
+        background-color: var(--bg-subtle);
+        color: var(--ink-primary);
+        border-color: #c5c0b8;
+    }
+    .nav-item-active {
+        background-color: var(--bg-surface);
+        color: var(--ink-primary);
+        font-weight: 600;
+        border: 1px solid var(--border-hairline);
+        box-shadow: 0 1px 2px rgba(24, 24, 27, 0.05);
+    }
+    .nav-item-active svg {
+        color: var(--brand-emerald);
+    }
+    .nav-item-idle {
+        color: var(--ink-secondary);
+        border: 1px solid transparent;
+    }
+    .nav-item-idle svg {
+        color: var(--ink-muted);
+    }
+    .nav-item-idle:hover {
+        background-color: #eae8e2;
+        color: var(--ink-primary);
+    }
+    .nav-item-idle:hover svg {
+        color: var(--ink-primary);
+    }
+    .cnr-link {
+        color: var(--brand-emerald);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    .cnr-link:hover {
+        color: var(--brand-emerald-hover);
+        text-decoration: underline;
+    }
+    .refresh-pill-ahead {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.45rem;
+        background-color: #eff6ff;
+        color: #1d4ed8;
+        border: 1px solid #bfdbfe;
+        padding: 0.3125rem 0.7rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease;
+        cursor: pointer;
+    }
+    .refresh-pill-ahead:hover {
+        background-color: #dbeafe;
+        border-color: #93c5fd;
+    }
+    .refresh-pill-due {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 0.45rem;
+        background-color: #fffbeb;
+        color: #92400e;
+        border: 1px solid #fcd34d;
+        padding: 0.3125rem 0.7rem;
+        font-size: 0.75rem;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: background-color 150ms ease, border-color 150ms ease;
+        cursor: pointer;
+    }
+    .refresh-pill-due:hover {
+        background-color: #fef3c7;
+        border-color: #f59e0b;
     }
 
-    /* Clean Slate/Blue DataTables theme */
+    /* Unified Warm-Editorial DataTables theme */
     .dataTables_wrapper {
         font-size: 0.875rem;
-        color: #334155;
+        color: var(--ink-secondary);
     }
     .dataTables_wrapper .dataTables_length,
     .dataTables_wrapper .dataTables_filter {
@@ -72,7 +243,7 @@ hdrs = (
         float: right;
     }
     .dataTables_wrapper label {
-        color: #475569 !important;
+        color: var(--ink-muted) !important;
         font-size: 0.8125rem;
         font-weight: 500;
         display: inline-flex;
@@ -81,9 +252,9 @@ hdrs = (
     }
     .dataTables_wrapper input,
     .dataTables_wrapper select {
-        background: #ffffff !important;
-        color: #0f172a !important;
-        border: 1px solid #cbd5e1 !important;
+        background: var(--bg-surface) !important;
+        color: var(--ink-primary) !important;
+        border: 1px solid var(--border-control) !important;
         border-radius: 0.5rem !important;
         padding: 0.375rem 0.625rem !important;
         font-size: 0.8125rem !important;
@@ -91,8 +262,8 @@ hdrs = (
     }
     .dataTables_wrapper input:focus,
     .dataTables_wrapper select:focus {
-        border-color: #2563eb !important;
-        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+        border-color: var(--brand-emerald) !important;
+        box-shadow: 0 0 0 3px rgba(15, 107, 76, 0.14) !important;
         outline: none !important;
     }
     table.display {
@@ -102,36 +273,36 @@ hdrs = (
         margin-bottom: 0.75rem !important;
     }
     table.display thead th {
-        background-color: #f8fafc !important;
-        color: #475569 !important;
-        font-size: 0.7rem !important;
+        background-color: var(--bg-subtle) !important;
+        color: var(--ink-muted) !important;
+        font-size: 0.6875rem !important;
         font-weight: 600 !important;
         text-transform: uppercase;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.05em;
         padding: 0.7rem 1.4rem 0.7rem 0.65rem !important;
-        border-top: 1px solid #e2e8f0 !important;
-        border-bottom: 1px solid #cbd5e1 !important;
+        border-top: 1px solid var(--border-hairline) !important;
+        border-bottom: 1px solid var(--border-hairline) !important;
         border-left: none !important;
         border-right: none !important;
         white-space: nowrap;
     }
     table.display tbody td {
         padding: 0.75rem 0.65rem !important;
-        color: #1e293b !important;
+        color: var(--ink-primary) !important;
         border-top: none !important;
         border-left: none !important;
         border-right: none !important;
-        border-bottom: 1px solid #f1f5f9 !important;
+        border-bottom: 1px solid #f1efea !important;
         vertical-align: middle !important;
     }
     table.display tbody tr:hover td {
-        background-color: #f8fafc !important;
+        background-color: var(--bg-canvas) !important;
     }
     table.display tbody tr:last-child td {
-        border-bottom: 1px solid #e2e8f0 !important;
+        border-bottom: 1px solid var(--border-hairline) !important;
     }
     .dataTables_wrapper .dataTables_info {
-        color: #64748b !important;
+        color: var(--ink-muted) !important;
         font-size: 0.8125rem;
         padding-top: 0.65rem !important;
         float: left;
@@ -144,25 +315,25 @@ hdrs = (
         gap: 0.25rem;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button {
-        border: 1px solid #e2e8f0 !important;
+        border: 1px solid var(--border-hairline) !important;
         border-radius: 0.5rem !important;
         padding: 0.35rem 0.7rem !important;
-        background: #ffffff !important;
-        color: #334155 !important;
+        background: var(--bg-surface) !important;
+        color: var(--ink-secondary) !important;
         font-size: 0.8125rem !important;
         font-weight: 500;
         cursor: pointer;
         text-decoration: none !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button:hover:not(.disabled) {
-        background: #f1f5f9 !important;
-        border-color: #cbd5e1 !important;
-        color: #0f172a !important;
+        background: var(--bg-sidebar) !important;
+        border-color: var(--border-control) !important;
+        color: var(--ink-primary) !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #2563eb !important;
-        border-color: #2563eb !important;
-        color: #ffffff !important;
+        background: var(--cta-bg) !important;
+        border-color: var(--cta-bg) !important;
+        color: #faf9f7 !important;
     }
     .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
         opacity: 0.45;
@@ -210,12 +381,12 @@ _APP_DIR = Path(__file__).resolve().parent
 async def not_found(request, exc):
     return HTMLResponse(
         """<!DOCTYPE html><html><head><title>404 — 99Cases</title></head>
-<body style="font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:2.5rem 3rem;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,.06);max-width:26rem;">
-<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#2563eb;margin:0;">Error 404</p>
+<body style="font-family:Inter,system-ui,sans-serif;background:#faf9f7;color:#18181b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+<div style="background:#fff;border:1px solid #e5e2dc;border-radius:1rem;padding:2.5rem 3rem;text-align:center;box-shadow:0 4px 20px rgba(24,24,27,.05);max-width:26rem;">
+<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#0f6b4c;margin:0;">Error 404</p>
 <h1 style="font-size:1.5rem;font-weight:700;margin:0.5rem 0;">Page not found</h1>
-<p style="color:#64748b;font-size:0.9rem;margin:0 0 1.5rem;">The page you're looking for doesn't exist.</p>
-<a href="/dashboard" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:500;font-size:0.875rem;padding:0.625rem 1.25rem;border-radius:0.5rem;">Go to Dashboard</a>
+<p style="color:#78716c;font-size:0.9rem;margin:0 0 1.5rem;">The page you're looking for doesn't exist.</p>
+<a href="/dashboard" style="display:inline-block;background:#1c1917;color:#faf9f7;text-decoration:none;font-weight:500;font-size:0.875rem;padding:0.625rem 1.25rem;border-radius:0.5rem;">Go to Dashboard</a>
 </div></body></html>""",
         status_code=404,
     )
@@ -224,12 +395,12 @@ async def not_found(request, exc):
 async def server_error(request, exc):
     return HTMLResponse(
         """<!DOCTYPE html><html><head><title>500 — 99Cases</title></head>
-<body style="font-family:Inter,system-ui,sans-serif;background:#f8fafc;color:#0f172a;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
-<div style="background:#fff;border:1px solid #e2e8f0;border-radius:1rem;padding:2.5rem 3rem;text-align:center;box-shadow:0 1px 3px rgba(15,23,42,.06);max-width:26rem;">
-<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#dc2626;margin:0;">Error 500</p>
+<body style="font-family:Inter,system-ui,sans-serif;background:#faf9f7;color:#18181b;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;">
+<div style="background:#fff;border:1px solid #e5e2dc;border-radius:1rem;padding:2.5rem 3rem;text-align:center;box-shadow:0 4px 20px rgba(24,24,27,.05);max-width:26rem;">
+<p style="font-size:0.75rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#b91c1c;margin:0;">Error 500</p>
 <h1 style="font-size:1.5rem;font-weight:700;margin:0.5rem 0;">Something went wrong</h1>
-<p style="color:#64748b;font-size:0.9rem;margin:0 0 1.5rem;">An unexpected error occurred. Please try again.</p>
-<a href="/dashboard" style="display:inline-block;background:#2563eb;color:#fff;text-decoration:none;font-weight:500;font-size:0.875rem;padding:0.625rem 1.25rem;border-radius:0.5rem;">Go to Dashboard</a>
+<p style="color:#78716c;font-size:0.9rem;margin:0 0 1.5rem;">An unexpected error occurred. Please try again.</p>
+<a href="/dashboard" style="display:inline-block;background:#1c1917;color:#faf9f7;text-decoration:none;font-weight:500;font-size:0.875rem;padding:0.625rem 1.25rem;border-radius:0.5rem;">Go to Dashboard</a>
 </div></body></html>""",
         status_code=500,
     )
