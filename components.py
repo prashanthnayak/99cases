@@ -1,18 +1,22 @@
-import calendar
 import json
-from datetime import datetime
-from urllib.parse import quote
 
 from fasthtml.common import *
 from monsterui.all import *
 
+from date_normalize import hearing_due_or_crossed
 
-def MonsterForm1():
+
+def MonsterForm1(cnr_prefill: str = ""):
     return Div(
+        P(
+            "Fetch from eCourts when the site is up. If lookup fails, enter the case yourself.",
+            cls="text-sm text-gray-600 mb-4",
+        ),
         LabelInput(
             "CNR Number",
             id="cnr-inp",
             name="cnr",
+            value=cnr_prefill,
             input_cls="rounded-lg border-gray-300 max-w-sm",
             lbl_cls="mr-4",
             required=True,
@@ -22,38 +26,50 @@ def MonsterForm1():
                 "Fetch",
                 hx_post="/fetchcase",
                 hx_include="[name='cnr']",
-                hx_target="#monsterform1",
+                hx_target="#case-entry",
                 hx_indicator="#spinner",
                 cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg mt-4",
+            ),
+            Button(
+                "Enter manually",
+                type="button",
+                hx_get="/case_manual",
+                hx_include="[name='cnr']",
+                hx_target="#case-entry",
+                cls="bg-white border border-gray-300 text-gray-800 px-6 py-2 rounded-lg mt-4 hover:bg-gray-50",
             ),
             Div(
                 Loading(cls=(LoadingT.spinner, LoadingT.lg), htmx_indicator=True),
                 cls="ml-4 mt-2",
                 id="spinner",
             ),
-            cls="flex items-center gap-2",
+            cls="flex items-center gap-2 flex-wrap",
         ),
         id="monsterform1",
     )
 
 
-def MonsterForm(case):
+def MonsterForm(case, *, manual: bool = False):
     fcnr = case.get("cnr", "")
     fregno = case.get("registration_number", "")
     fcourt = case.get("court_name", "")
     fcasetype = case.get("case_type", "")
     fsubstage = case.get("sub_stage", "")
-    ffilingdate = case.get("registration_date", "")
+    ffilingdate = case.get("filing_date") or case.get("registration_date", "")
     fnexthearingdate = case.get("next_hearing_date", "")
     fcasestage = case.get("case_stage", "")
     fhistorylist = case.get("case_history", [])
+    heading = "Enter case manually" if manual else "Add a New Case"
+    hint = (
+        "Use this when eCourts is down or lookup fails. You can refresh later from the dashboard."
+        if manual
+        else "Check the fetched details, then save. You can correct the next hearing date before saving."
+    )
     return Div(
-        H2("Add a New Case", cls="text-2xl font-bold mb-6 text-gray-800"),
+        H2(heading, cls="text-2xl font-bold mb-2 text-gray-800"),
+        P(hint, cls="text-sm text-gray-600 mb-6"),
         Div(id="savecase-errors", cls="min-h-0"),
         Form(
-            Input(type="hidden", name="next_hearing_date", value=fnexthearingdate),
-            Input(type="hidden", name="case_stage", value=fcasestage),
-            Input(type="hidden", name="sub_stage", value=fsubstage),
             Input(type="hidden", name="history_list", value=json.dumps(fhistorylist, indent=4)),
             Grid(
                 LabelInput("CNR Number", id="cnr", name="cnr", value=fcnr, required=True, input_cls="rounded-lg border-gray-300"),
@@ -82,7 +98,21 @@ def MonsterForm(case):
             Grid(
                 LabelInput("Case Type", id="ctype", name="ctype", value=fcasetype, input_cls="rounded-lg border-gray-300"),
                 LabelInput("Court", id="court", name="court", value=fcourt, input_cls="rounded-lg border-gray-300"),
-                LabelInput("Filing Date", id="filing", name="filing", value=ffilingdate, input_cls="rounded-lg border-gray-300"),
+                LabelInput("Filing Date", id="filing", name="filing", value=ffilingdate, placeholder="DD-MM-YYYY", input_cls="rounded-lg border-gray-300"),
+                cols=3,
+            ),
+            Grid(
+                LabelInput(
+                    "Next Hearing Date",
+                    id="next_hearing_date",
+                    name="next_hearing_date",
+                    value=fnexthearingdate,
+                    placeholder="DD-MM-YYYY",
+                    required=True,
+                    input_cls="rounded-lg border-gray-300",
+                ),
+                LabelInput("Case Stage", id="case_stage", name="case_stage", value=fcasestage, input_cls="rounded-lg border-gray-300"),
+                LabelInput("Sub Stage", id="sub_stage", name="sub_stage", value=fsubstage, input_cls="rounded-lg border-gray-300"),
                 cols=3,
             ),
             DivCentered(Button("Save Case", type="submit", cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 mt-4 rounded-lg")),
@@ -93,6 +123,97 @@ def MonsterForm(case):
         ),
         cls="space-y-6 p-6 bg-white rounded-lg shadow",
         id="result",
+    )
+
+
+def fetch_failed_panel(cnr: str, message: str):
+    return Div(
+        error_banner(message, dismiss=False),
+        P(
+            "eCourts lookup did not succeed. Enter the case from the board, papers, or the official site.",
+            cls="text-sm text-gray-600",
+        ),
+        Button(
+            "Enter manually",
+            type="button",
+            hx_get=f"/case_manual?cnr={cnr}",
+            hx_target="#case-entry",
+            cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg",
+        ),
+        cls="space-y-4",
+    )
+
+
+def refresh_button(case_id: int, next_hearing_date: str):
+    due = hearing_due_or_crossed(next_hearing_date)
+    cls = (
+        "bg-amber-500 hover:bg-amber-600 text-white px-3 py-1 rounded-lg text-sm font-medium"
+        if due
+        else "bg-blue-600 hover:bg-blue-700 text-white px-3 py-1 rounded-lg text-sm font-medium"
+    )
+    title = (
+        "Hearing date is today or already passed — refresh or update"
+        if due
+        else "Refresh this case from eCourts"
+    )
+    return Button(
+        "Refresh",
+        type="button",
+        title=title,
+        hx_post="/refresh_case",
+        hx_vals=json.dumps({"case_id": int(case_id)}),
+        hx_target="#refresh-panel",
+        hx_swap="innerHTML",
+        cls=cls,
+    )
+
+
+def manual_refresh_form(case: dict, message: str):
+    return Div(
+        error_banner(message, dismiss=False),
+        P(
+            f"Update {case.get('cnr_number') or 'this case'} from the cause list or papers.",
+            cls="text-sm text-gray-600",
+        ),
+        Form(
+            Input(type="hidden", name="case_id", value=str(case["id"])),
+            Grid(
+                LabelInput(
+                    "Next Hearing Date",
+                    id="manual_next_hearing",
+                    name="next_hearing_date",
+                    value=case.get("next_hearing_date") or "",
+                    placeholder="DD-MM-YYYY",
+                    required=True,
+                    input_cls="rounded-lg border-gray-300",
+                ),
+                LabelInput(
+                    "Case Stage",
+                    id="manual_case_stage",
+                    name="case_stage",
+                    value=case.get("case_stage") or "",
+                    input_cls="rounded-lg border-gray-300",
+                ),
+                LabelInput(
+                    "Sub Stage",
+                    id="manual_sub_stage",
+                    name="sub_stage",
+                    value=case.get("sub_stage") or "",
+                    input_cls="rounded-lg border-gray-300",
+                ),
+                cols=3,
+            ),
+            Button(
+                "Save update",
+                type="submit",
+                cls="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded-lg mt-4",
+            ),
+            hx_post="/manual_refresh_case",
+            hx_target="#refresh-panel",
+            hx_swap="innerHTML",
+        ),
+        cls="space-y-3 p-4 bg-white rounded-lg shadow",
+        id="manual-refresh-form",
     )
 
 
@@ -119,43 +240,6 @@ def ClientDetails(cnr_prefill: str = ""):
         ),
         id="client-search",
         cls="space-y-2",
-    )
-
-
-def simple_calendar(year=None, month=None):
-    if year is None or month is None:
-        today = datetime.now()
-        year = today.year
-        month = today.month
-    cal = calendar.monthcalendar(year, month)
-
-    return Div(
-        Div(
-            Button(
-                "←",
-                hx_get=f"/calendar/{year}/{month-1}",
-                hx_target="#cal_func",
-                cls="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700",
-            ),
-            H2(f"{calendar.month_name[month]} {year}", cls="text-2xl font-bold text-gray-800"),
-            Button(
-                "→",
-                hx_get=f"/calendar/{year}/{month+1}",
-                hx_target="#cal_func",
-                cls="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700",
-            ),
-            cls="flex justify-between items-center mb-4",
-        ),
-        Grid(
-            *[Div(day, cls="text-center font-bold bg-gray-100 p-2 text-gray-700") for day in ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]],
-            cols=7,
-        ),
-        Grid(
-            *[Div(str(day) if day != 0 else "", cls="border border-gray-200 p-3 text-center hover:bg-blue-50 text-gray-700") for week in cal for day in week],
-            cols=7,
-        ),
-        cls="border border-gray-200 p-6 bg-white rounded-lg shadow",
-        id="cal_func",
     )
 
 

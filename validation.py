@@ -4,6 +4,8 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from date_normalize import parse_strict_date
+
 # --- Limits (adjust to your policy) ---
 MAX_CNR_LEN = 16
 # eCourts CNR is often 16 chars; raise to 16 if you want to reject shorter test inputs.
@@ -129,7 +131,7 @@ def validate_case_save(
         ("court", court, MAX_COURT_FIELD, True),
         ("filing", filing, MAX_TEXT_FIELD, True),
         ("ctype", ctype, MAX_TEXT_FIELD, True),
-        ("next_hearing_date", next_hearing_date, MAX_TEXT_FIELD, True),
+        ("next_hearing_date", next_hearing_date, MAX_TEXT_FIELD, False),
         ("case_stage", case_stage, MAX_TEXT_FIELD, True),
         ("sub_stage", sub_stage, MAX_TEXT_FIELD, True),
     ]
@@ -147,6 +149,13 @@ def validate_case_save(
     if eme:
         return None, eme
     cleaned["email"] = em or ""
+    for date_field, label in (("filing", "Filing date"), ("next_hearing_date", "Next hearing date")):
+        raw_date = cleaned.get(date_field) or ""
+        if raw_date:
+            parsed = parse_strict_date(raw_date)
+            if not parsed:
+                return None, f"{label} must be a real date (DD-MM-YYYY)."
+            cleaned[date_field] = parsed
     return cleaned, None
 
 
@@ -162,6 +171,10 @@ def validate_appointment(
     date_s, de = sanitize_str(event_date, MAX_TEXT_FIELD, optional=False)
     if de:
         return None, de
+    parsed_date = parse_strict_date(date_s)
+    if not parsed_date:
+        return None, "Event date must be a real date (DD-MM-YYYY)."
+    date_s = parsed_date
     etype, ete = sanitize_str(event_type, MAX_EVENT_TYPE, optional=False)
     if ete:
         return None, ete
@@ -173,6 +186,30 @@ def validate_appointment(
         "event_date": date_s or "",
         "event_type": etype or "",
         "notes": n or "",
+    }, None
+
+
+def validate_hearing_update(
+    next_hearing_date: str,
+    case_stage: str,
+    sub_stage: str,
+) -> tuple[dict[str, str] | None, str | None]:
+    date_s, de = sanitize_str(next_hearing_date, MAX_TEXT_FIELD, optional=False)
+    if de:
+        return None, "Next hearing date is required."
+    parsed = parse_strict_date(date_s)
+    if not parsed:
+        return None, "Next hearing date must be a real date (DD-MM-YYYY)."
+    stage, se = sanitize_str(case_stage, MAX_TEXT_FIELD, optional=True)
+    if se:
+        return None, se
+    sub, sue = sanitize_str(sub_stage, MAX_TEXT_FIELD, optional=True)
+    if sue:
+        return None, sue
+    return {
+        "next_hearing_date": parsed,
+        "case_stage": stage or "",
+        "sub_stage": sub or "",
     }, None
 
 
