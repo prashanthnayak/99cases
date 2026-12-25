@@ -210,6 +210,142 @@ def add_appointment(user_id, event_title, event_date, event_type, notes):
     return eid
 
 
+def case_exists_for_user(user_id, cnr_number) -> bool:
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            "SELECT id FROM cases WHERE cnr_number=? AND user_id=? LIMIT 1",
+            (cnr_number, int(user_id)),
+        ).fetchone()
+        return row is not None
+    finally:
+        conn.close()
+
+
+def get_case_for_user(user_id, case_id):
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        row = conn.execute(
+            """
+            SELECT id, cnr_number, case_title, client_name, next_hearing_date,
+                   case_stage, sub_stage, court_name
+            FROM cases WHERE id=? AND user_id=?
+            """,
+            (int(case_id), int(user_id)),
+        ).fetchone()
+        if not row:
+            return None
+        return {
+            "id": row[0],
+            "cnr_number": row[1],
+            "case_title": row[2],
+            "client_name": row[3],
+            "next_hearing_date": row[4],
+            "case_stage": row[5],
+            "sub_stage": row[6],
+            "court_name": row[7],
+        }
+    finally:
+        conn.close()
+
+
+def update_case_hearing(user_id, case_id, next_hearing_date, case_stage, sub_stage, court_name=None):
+    """Update diary fields for one owned case. Returns True if a row was updated."""
+    next_hearing_norm = normalize_date_for_db(next_hearing_date) or ""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    conn = sqlite3.connect(DB_PATH)
+    try:
+        if court_name is None:
+            cur = conn.execute(
+                """
+                UPDATE cases
+                SET next_hearing_date=?, case_stage=?, sub_stage=?, updated_at=?
+                WHERE id=? AND user_id=?
+                """,
+                (next_hearing_norm, case_stage or "", sub_stage or "", now, int(case_id), int(user_id)),
+            )
+        else:
+            cur = conn.execute(
+                """
+                UPDATE cases
+                SET next_hearing_date=?, case_stage=?, sub_stage=?, court_name=?, updated_at=?
+                WHERE id=? AND user_id=?
+                """,
+                (
+                    next_hearing_norm,
+                    case_stage or "",
+                    sub_stage or "",
+                    court_name or "",
+                    now,
+                    int(case_id),
+                    int(user_id),
+                ),
+            )
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
+def merge_case_history(user_id, case_id, cnr_number, history_list):
+    """Insert history rows that are not already stored for this case."""
+    if not history_list:
+        return 0
+    now = datetime.now().strftime("%Y-%m-%d %H:%M")
+    conn = sqlite3.connect(DB_PATH)
+    added = 0
+    try:
+        owned = conn.execute(
+            "SELECT id FROM cases WHERE id=? AND user_id=?",
+            (int(case_id), int(user_id)),
+        ).fetchone()
+        if not owned:
+            return 0
+        existing = {
+            (
+                normalize_date_for_db(r[0]) or "",
+                (r[1] or "").strip(),
+            )
+            for r in conn.execute(
+                "SELECT hearing_date, purpose FROM case_history WHERE case_id=?",
+                (int(case_id),),
+            ).fetchall()
+        }
+        for history in history_list:
+            hearing_norm = normalize_date_for_db(history.get("hearing_date")) or ""
+            purpose = (history.get("purpose") or "").strip()
+            key = (hearing_norm, purpose)
+            if not hearing_norm or key in existing:
+                continue
+            business_norm = normalize_date_for_db(history.get("business_date"))
+            conn.execute(
+                """
+                INSERT INTO case_history
+                  (case_id, cnr_number, judge, business_date, hearing_date, purpose)
+                VALUES (?,?,?,?,?,?)
+                """,
+                (
+                    int(case_id),
+                    cnr_number,
+                    history.get("judge") or "",
+                    business_norm,
+                    hearing_norm,
+                    purpose,
+                ),
+            )
+            existing.add(key)
+            added += 1
+        conn.commit()
+    finally:
+        conn.close()
+    if added:
+        logger.info(
+            "merge_case_history user_id=%s case_id=%s added=%s at=%s",
+            user_id, case_id, added, now,
+        )
+    return added
+
+
 def get_user_by_name(name: str):
     conn = sqlite3.connect(DB_PATH)
     try:

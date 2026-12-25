@@ -1,3 +1,4 @@
+"""Optional leftover batch updater. Daily case updates now use the dashboard Refresh button."""
 import asyncio
 import sqlite3
 from datetime import datetime

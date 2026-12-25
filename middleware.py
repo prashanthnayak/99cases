@@ -7,7 +7,15 @@ from starlette.responses import HTMLResponse, RedirectResponse
 login_redir = RedirectResponse("/login", status_code=303)
 
 CSRF_POST_PATHS = frozenset(
-    {"/savecase", "/save_appointment", "/dbfetchcase", "/fetchcase", "/logout"}
+    {
+        "/savecase",
+        "/save_appointment",
+        "/dbfetchcase",
+        "/fetchcase",
+        "/refresh_case",
+        "/manual_refresh_case",
+        "/logout",
+    }
 )
 LOGIN_RL_MAX, LOGIN_RL_WINDOW = 20, 900.0
 FETCHCASE_RL_MAX, FETCHCASE_RL_WINDOW = 40, 3600.0
@@ -72,7 +80,7 @@ def before(req, sess):
     if req.method == "POST":
         if path in CSRF_POST_PATHS and not _csrf_ok(req, sess):
             return csrf_fail_response()
-        if path == "/fetchcase":
+        if path in {"/fetchcase", "/refresh_case"}:
             if is_rate_limited(f"fetchcase:{auth}", FETCHCASE_RL_MAX, FETCHCASE_RL_WINDOW):
                 return rate_limit_response("Too many case fetches. Please try again later.")
         if path == "/dbfetchcase":
